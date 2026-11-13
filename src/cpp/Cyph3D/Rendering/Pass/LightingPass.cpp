@@ -332,7 +332,7 @@ void c3d::LightingPass::createPipelineStates()
 		{
 			.fragment_shader = {{.source = "Cyph3D/lighting/object.slang"}},
 			.depth_state = {{
-				.test_pass_condition = vk::CompareOp::eEqual,
+				.test_pass_condition = vk::CompareOp::eLessOrEqual,
 				.write_enabled = false,
 			}},
 		}
@@ -350,7 +350,7 @@ void c3d::LightingPass::createPipelineStates()
 		{
 			.fragment_shader = {{.source = "Cyph3D/lighting/skybox.slang"}},
 			.depth_state = {{
-				.test_pass_condition = vk::CompareOp::eEqual,
+				.test_pass_condition = vk::CompareOp::eLessOrEqual,
 				.write_enabled = false,
 			}},
 		}
