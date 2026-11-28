@@ -295,8 +295,8 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 						.format = vk::Format::eR8G8B8A8Unorm,
 						.extent = {state->extent, 1},
 						.usages =
-							vk::ImageUsageFlagBits::eTransferDst |
-							vk::ImageUsageFlagBits::eTransferSrc,
+							vk::ImageUsageFlagBits2KHR::eTransferDst |
+							vk::ImageUsageFlagBits2KHR::eTransferSrc,
 					}
 				);
 

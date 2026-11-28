@@ -81,7 +81,7 @@ void c3d::ZPrepass::createImage()
 			.name = "Multisampled depth image",
 			.format = SceneRenderer::DEPTH_FORMAT,
 			.extent = {_size, 1},
-			.usages = vk::ImageUsageFlagBits::eDepthStencilAttachment,
+			.usages = vk::ImageUsageFlagBits2KHR::eDepthStencilAttachment,
 			.samples = vk::SampleCountFlagBits::e4,
 		}
 	);

@@ -37,8 +37,8 @@ void c3d::TextureAsset::load_async()
 			.format = imageData.format,
 			.extent = {imageData.extent, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eTransferDst |
-				vk::ImageUsageFlagBits::eSampled,
+				vk::ImageUsageFlagBits2KHR::eTransferDst |
+				vk::ImageUsageFlagBits2KHR::eSampled,
 			.levels = static_cast<uint32_t>(imageData.levels.size()),
 		}
 	);

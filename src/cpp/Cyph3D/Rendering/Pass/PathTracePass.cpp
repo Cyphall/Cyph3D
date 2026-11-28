@@ -270,8 +270,8 @@ void c3d::PathTracePass::createImages()
 			.format = SceneRenderer::ACCUMULATION_FORMAT,
 			.extent = {_size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eStorage |
-				vk::ImageUsageFlagBits::eSampled,
+				vk::ImageUsageFlagBits2KHR::eStorage |
+				vk::ImageUsageFlagBits2KHR::eSampled,
 		}
 	);
 }

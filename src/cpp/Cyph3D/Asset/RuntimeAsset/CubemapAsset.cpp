@@ -96,8 +96,8 @@ void c3d::CubemapAsset::load_async()
 			.format = format,
 			.extent = {extent, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eTransferDst |
-				vk::ImageUsageFlagBits::eSampled,
+				vk::ImageUsageFlagBits2KHR::eTransferDst |
+				vk::ImageUsageFlagBits2KHR::eSampled,
 			.levels = levels,
 			.layers = 6,
 			.allow_cube_view = true,

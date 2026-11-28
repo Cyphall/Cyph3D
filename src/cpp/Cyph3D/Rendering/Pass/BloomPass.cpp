@@ -137,8 +137,8 @@ void c3d::BloomPass::createImages()
 				.format = SceneRenderer::HDR_COLOR_FORMAT,
 				.extent = cgpu::calcImageLevelExtent({_size, 1}, level),
 				.usages =
-					vk::ImageUsageFlagBits::eSampled |
-					vk::ImageUsageFlagBits::eStorage,
+					vk::ImageUsageFlagBits2KHR::eSampled |
+					vk::ImageUsageFlagBits2KHR::eStorage,
 			}
 		);
 	}

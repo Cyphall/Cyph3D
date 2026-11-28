@@ -39,7 +39,7 @@ c3d::Entity* c3d::ObjectPicker::getPickedEntity(const Camera& camera, const Rend
 		createImages();
 	}
 
-	auto commandRecorder = _commandContext.createRecorder(Engine::getDeviceSession()->getMainQueue());
+	auto commandRecorder = _commandContext.createRecorder(Engine::getDeviceSession()->getGraphicsQueue());
 
 	commandRecorder.graphicsPass({
 		.color_attachments = {
@@ -136,8 +136,8 @@ void c3d::ObjectPicker::createImages()
 			.format = vk::Format::eR32Sint,
 			.extent = {_currentSize, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eColorAttachment |
-				vk::ImageUsageFlagBits::eTransferSrc,
+				vk::ImageUsageFlagBits2KHR::eColorAttachment |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
 		}
 	);
 
@@ -147,7 +147,7 @@ void c3d::ObjectPicker::createImages()
 			.name = "Object picker depth image",
 			.format = vk::Format::eD32Sfloat,
 			.extent = {_currentSize, 1},
-			.usages = vk::ImageUsageFlagBits::eDepthStencilAttachment,
+			.usages = vk::ImageUsageFlagBits2KHR::eDepthStencilAttachment,
 		}
 	);
 }

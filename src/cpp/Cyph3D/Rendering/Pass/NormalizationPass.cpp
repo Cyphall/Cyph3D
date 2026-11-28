@@ -65,8 +65,8 @@ void c3d::NormalizationPass::createImage()
 			.format = SceneRenderer::HDR_COLOR_FORMAT,
 			.extent = {_size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eStorage |
-				vk::ImageUsageFlagBits::eSampled,
+				vk::ImageUsageFlagBits2KHR::eStorage |
+				vk::ImageUsageFlagBits2KHR::eSampled,
 		}
 	);
 }

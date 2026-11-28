@@ -198,7 +198,7 @@ target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
 	"src/cpp/Cyph3D/Window.h"
 )
 
-cgpu_target_shader_pipelines(Cyph3D shaders "src/slang"
+cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
 	"src/slang/Cyph3D/asset processing/gen cubemap.slang"
 	"src/slang/Cyph3D/lighting/object.slang"
 	"src/slang/Cyph3D/lighting/skybox.slang"

@@ -196,7 +196,7 @@ void c3d::Window::ensureValidSwapchain()
 			{
 				.format = _surfaceFormat,
 				.preferred_extent = extent,
-				.usages = vk::ImageUsageFlagBits::eColorAttachment,
+				.usages = vk::ImageUsageFlagBits2KHR::eColorAttachment,
 				.old_swapchain = _swapchain ? std::optional{_swapchain} : std::nullopt,
 			}
 		);

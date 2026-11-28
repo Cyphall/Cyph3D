@@ -21,8 +21,8 @@ cgpu::ImagePtr c3d::ShadowMapManager::allocateDirectionalShadowMap(uint32_t reso
 					.format = SceneRenderer::DIRECTIONAL_SHADOW_MAP_DEPTH_FORMAT,
 					.extent = {resolution, resolution, 1},
 					.usages =
-						vk::ImageUsageFlagBits::eDepthStencilAttachment |
-						vk::ImageUsageFlagBits::eSampled,
+						vk::ImageUsageFlagBits2KHR::eDepthStencilAttachment |
+						vk::ImageUsageFlagBits2KHR::eSampled,
 				}
 			)
 		);
@@ -46,8 +46,8 @@ cgpu::ImagePtr c3d::ShadowMapManager::allocatePointShadowMap(uint32_t resolution
 					.format = SceneRenderer::POINT_SHADOW_MAP_DEPTH_FORMAT,
 					.extent = {resolution, resolution, 1},
 					.usages =
-						vk::ImageUsageFlagBits::eDepthStencilAttachment |
-						vk::ImageUsageFlagBits::eSampled,
+						vk::ImageUsageFlagBits2KHR::eDepthStencilAttachment |
+						vk::ImageUsageFlagBits2KHR::eSampled,
 					.layers = 6,
 					.allow_cube_view = true,
 				}

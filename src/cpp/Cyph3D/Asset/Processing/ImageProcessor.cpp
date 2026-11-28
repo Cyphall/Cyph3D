@@ -286,8 +286,8 @@ c3d::ImageData c3d::ImageProcessor::genMipmaps(vk::Format format, glm::uvec2 ext
 			.format = format,
 			.extent = {extent, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eTransferDst |
-				vk::ImageUsageFlagBits::eTransferSrc,
+				vk::ImageUsageFlagBits2KHR::eTransferDst |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
 			.levels = cgpu::calcImageMaxLevelCount({extent, 1}),
 		}
 	);

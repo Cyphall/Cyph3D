@@ -62,9 +62,9 @@ void c3d::ToneMappingPass::createImage()
 			.format = SceneRenderer::FINAL_COLOR_FORMAT,
 			.extent = {_size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eStorage |
-				vk::ImageUsageFlagBits::eSampled |
-				vk::ImageUsageFlagBits::eTransferSrc,
+				vk::ImageUsageFlagBits2KHR::eStorage |
+				vk::ImageUsageFlagBits2KHR::eSampled |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
 		}
 	);
 }

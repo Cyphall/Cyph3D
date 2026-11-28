@@ -66,7 +66,7 @@ void c3d::UIHelper::render(cgpu::CommandContext& commandContext, const cgpu::Ima
 		_dockingLayoutInitialized = true;
 	}
 
-	auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getMainQueue());
+	auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getGraphicsQueue());
 
 	UIViewport::show(commandRecorder);
 	UIMenuBar::show();

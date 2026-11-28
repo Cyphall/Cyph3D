@@ -127,8 +127,8 @@ cgpu::ImagePtr uploadEquirectangularImage(vk::Format format, glm::uvec2 size, st
 			.format = format,
 			.extent = {size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eTransferDst |
-				vk::ImageUsageFlagBits::eSampled,
+				vk::ImageUsageFlagBits2KHR::eTransferDst |
+				vk::ImageUsageFlagBits2KHR::eSampled,
 		}
 	);
 
@@ -340,9 +340,9 @@ cgpu::ImagePtr c3d::EquirectangularSkyboxProcessor::generateCubemap(vk::Format f
 			.format = format,
 			.extent = {glm::uvec2{equirectangularImage->getDesc().extent.y / 2}, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eStorage |
-				vk::ImageUsageFlagBits::eTransferDst |
-				vk::ImageUsageFlagBits::eTransferSrc,
+				vk::ImageUsageFlagBits2KHR::eStorage |
+				vk::ImageUsageFlagBits2KHR::eTransferDst |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
 			.levels = cgpu::calcImageMaxLevelCount({glm::uvec2{equirectangularImage->getDesc().extent.y / 2}, 1}),
 			.layers = 6,
 		}

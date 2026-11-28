@@ -381,7 +381,7 @@ void c3d::LightingPass::createImage()
 			.format = SceneRenderer::HDR_COLOR_FORMAT,
 			.extent = {_size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eColorAttachment,
+				vk::ImageUsageFlagBits2KHR::eColorAttachment,
 			.samples = vk::SampleCountFlagBits::e4,
 		}
 	);
@@ -393,9 +393,9 @@ void c3d::LightingPass::createImage()
 			.format = SceneRenderer::HDR_COLOR_FORMAT,
 			.extent = {_size, 1},
 			.usages =
-				vk::ImageUsageFlagBits::eColorAttachment |
-				vk::ImageUsageFlagBits::eSampled |
-				vk::ImageUsageFlagBits::eStorage,
+				vk::ImageUsageFlagBits2KHR::eColorAttachment |
+				vk::ImageUsageFlagBits2KHR::eSampled |
+				vk::ImageUsageFlagBits2KHR::eStorage,
 		}
 	);
 }
