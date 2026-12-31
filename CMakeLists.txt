@@ -61,9 +61,7 @@ include("cmake/utils/Resources.cmake")
 
 # ---- Executable ----
 
-add_executable(Cyph3D
-	src/cpp/Cyph3D/Rendering/OfflineRenderer.cpp
-	src/cpp/Cyph3D/Rendering/OfflineRenderer.h)
+add_executable(Cyph3D)
 
 target_sources(Cyph3D PRIVATE
 	"src/cpp/Cyph3D/Asset/AssetManager.cpp"
@@ -125,6 +123,7 @@ target_sources(Cyph3D PRIVATE
 	"src/cpp/Cyph3D/UI/Window/UIMisc.cpp"
 	"src/cpp/Cyph3D/UI/Window/UIViewport.cpp"
 	"src/cpp/Cyph3D/Window.cpp"
+	"src/cpp/Cyph3D/Rendering/OfflineRenderer.cpp"
 )
 
 target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
@@ -196,6 +195,7 @@ target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
 	"src/cpp/Cyph3D/UI/Window/UIMisc.h"
 	"src/cpp/Cyph3D/UI/Window/UIViewport.h"
 	"src/cpp/Cyph3D/Window.h"
+	"src/cpp/Cyph3D/Rendering/OfflineRenderer.h"
 )
 
 cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
