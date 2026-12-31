@@ -112,10 +112,6 @@ std::optional<cgpu::DeviceSessionPtr> tryCreateDeviceSession()
 		}
 	);
 
-	cgpu::Device::Capabilities requiredCaps;
-	requiredCaps |= cgpu::Device::Capability::eCore;
-	requiredCaps |= cgpu::Device::Capability::eSwapchain;
-
 	std::optional<cgpu::DevicePtr> selectedDevice;
 	uint32_t selectedDeviceScore = 0;
 	for (const cgpu::DevicePtr& device : contextSession->getDevices())
