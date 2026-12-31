@@ -66,9 +66,7 @@ void c3d::UIHelper::render(cgpu::CommandContext& commandContext, const cgpu::Ima
 		_dockingLayoutInitialized = true;
 	}
 
-	auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
-
-	UIViewport::show(commandRecorder);
+	UIViewport::show(commandContext);
 	UIMenuBar::show();
 	if (!UIViewport::isFullscreen())
 	{
@@ -80,8 +78,8 @@ void c3d::UIHelper::render(cgpu::CommandContext& commandContext, const cgpu::Ima
 
 	ImGui::Render();
 
+	auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 	ImGui_ImplCyphGPU_RenderDrawData(*ImGui::GetDrawData(), commandRecorder, destImage);
-
 	commandRecorder.submit();
 }
 

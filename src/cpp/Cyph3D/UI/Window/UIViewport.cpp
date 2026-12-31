@@ -44,7 +44,7 @@ std::unique_ptr<c3d::ObjectPicker> c3d::UIViewport::_objectPicker;
 
 cgpu::ImagePtr c3d::UIViewport::_lastViewportImage;
 
-void c3d::UIViewport::show(cgpu::CommandRecorder& commandRecorder)
+void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 {
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
@@ -122,7 +122,11 @@ void c3d::UIViewport::show(cgpu::CommandRecorder& commandRecorder)
 					Engine::getScene().onPreRender(_renderRegistry, _camera);
 				}
 
-				_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera, _renderRegistry, sceneChanged, cameraChanged);
+				{
+					auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
+					_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera, _renderRegistry, sceneChanged, cameraChanged);
+					commandRecorder.submit();
+				}
 
 				_sceneChangeVersion = currentSceneChangeVersion;
 			}

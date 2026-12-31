@@ -15,7 +15,7 @@ class SceneRenderer;
 class UIViewport
 {
 public:
-	static void show(cgpu::CommandRecorder& commandRecorder);
+	static void show(cgpu::CommandContext& commandContext);
 
 	static Camera& getCamera();
 	static void setCamera(const Camera& camera);
