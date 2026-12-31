@@ -310,7 +310,7 @@ c3d::ImageData c3d::ImageProcessor::genMipmaps(vk::Format format, glm::uvec2 ext
 
 	// upload staging buffer to image
 	{
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncTransferQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncTransfer));
 
 		commandRecorder.copyBufferToImage({
 			.src_buffer = stagingBuffer,
@@ -327,7 +327,7 @@ c3d::ImageData c3d::ImageProcessor::genMipmaps(vk::Format format, glm::uvec2 ext
 
 	// generate mipmaps
 	{
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncGraphicsQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
 		for (uint32_t i = 1; i < image->getDesc().levels; i++)
 		{
@@ -349,7 +349,7 @@ c3d::ImageData c3d::ImageProcessor::genMipmaps(vk::Format format, glm::uvec2 ext
 
 	// download generated image levels to staging buffer
 	{
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncTransferQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncTransfer));
 
 		std::vector<cgpu::CommandRecorder::CopyImageToBufferParams::Range> ranges;
 		vk::DeviceSize bufferOffset = image->calcByteSize({0, 1}, 1);

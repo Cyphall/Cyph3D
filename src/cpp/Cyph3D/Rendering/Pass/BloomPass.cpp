@@ -74,7 +74,7 @@ void c3d::BloomPass::downsample(cgpu::CommandRecorder& commandRecorder, uint32_t
 			parameters.u_dstImage = ctx.getStorageImageDescriptor(_workImages[dstLevel], cgpu::StorageAccess::eWriteonly);
 			parameters.u_srcPixelSize = glm::vec2{1.0f} / glm::vec2{_workImages[srcLevel]->getDesc().extent};
 
-			ctx.dispatch(_downsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			ctx.dispatchThreads(_downsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
 		},
 	});
 }
@@ -101,7 +101,7 @@ void c3d::BloomPass::upsample(cgpu::CommandRecorder& commandRecorder, uint32_t s
 			parameters.u_srcPixelSize = glm::vec2{1.0f} / glm::vec2{_workImages[srcLevel]->getDesc().extent};
 			parameters.u_weight = dstLevel == 0 ? BLOOM_STRENGTH : BLOOM_RADIUS;
 
-			ctx.dispatch(_upsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			ctx.dispatchThreads(_upsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
 		},
 	});
 }

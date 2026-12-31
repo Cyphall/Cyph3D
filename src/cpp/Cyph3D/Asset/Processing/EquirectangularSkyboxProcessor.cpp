@@ -148,7 +148,7 @@ cgpu::ImagePtr uploadEquirectangularImage(vk::Format format, glm::uvec2 size, st
 
 	// upload staging buffer to image
 	{
-		auto commandRecorder = c3d::assetCommandContext->createRecorder(c3d::Engine::getDeviceSession()->getAsyncTransferQueue());
+		auto commandRecorder = c3d::assetCommandContext->createRecorder(c3d::Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncTransfer));
 
 		commandRecorder.copyBufferToImage({
 			.src_buffer = stagingBuffer,
@@ -176,7 +176,7 @@ c3d::EquirectangularSkyboxData downloadCubemapImage(const cgpu::ImagePtr& cubema
 
 	// download generated image levels to staging buffer
 	{
-		auto commandRecorder = c3d::assetCommandContext->createRecorder(c3d::Engine::getDeviceSession()->getAsyncTransferQueue());
+		auto commandRecorder = c3d::assetCommandContext->createRecorder(c3d::Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncTransfer));
 
 		std::vector<cgpu::CommandRecorder::CopyImageToBufferParams::Range> ranges;
 		vk::DeviceSize bufferOffset = 0;
@@ -350,7 +350,7 @@ cgpu::ImagePtr c3d::EquirectangularSkyboxProcessor::generateCubemap(vk::Format f
 
 	// convert equirectangular to cubemap
 	{
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncComputeQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncCompute));
 
 		commandRecorder.computePass({
 			.callback = [&](cgpu::ComputePassContext& ctx) {
@@ -388,7 +388,7 @@ cgpu::ImagePtr c3d::EquirectangularSkyboxProcessor::generateCubemap(vk::Format f
 					parameters.u_invSizeF = glm::vec2{1.0f} / glm::vec2{parameters.u_size.get()};
 					parameters.u_srgb = cgpu::getLinearEquivalent(format) != format;
 
-					ctx.dispatch(_cubemapComputeShader, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+					ctx.dispatchThreads(_cubemapComputeShader, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
 				}
 			},
 		});
@@ -403,7 +403,7 @@ void c3d::EquirectangularSkyboxProcessor::generateMipmaps(const cgpu::ImagePtr& 
 {
 	// generate mipmaps
 	{
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncGraphicsQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
 		for (uint32_t i = 1; i < cubemapImage->getDesc().levels; i++)
 		{

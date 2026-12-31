@@ -39,7 +39,7 @@ c3d::Entity* c3d::ObjectPicker::getPickedEntity(const Camera& camera, const Rend
 		createImages();
 	}
 
-	auto commandRecorder = _commandContext.createRecorder(Engine::getDeviceSession()->getGraphicsQueue());
+	auto commandRecorder = _commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
 	commandRecorder.graphicsPass({
 		.color_attachments = {

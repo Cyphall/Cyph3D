@@ -29,7 +29,7 @@ c3d::ExposurePassOutput c3d::ExposurePass::onRender(cgpu::CommandRecorder& comma
 			parameters.u_image = ctx.getStorageImageDescriptor(input.lightImage, cgpu::StorageAccess::eReadWrite);
 			parameters.u_exposure = input.camera.getExposure();
 
-			ctx.dispatch(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
 		},
 	});
 

@@ -261,6 +261,7 @@ target_compile_definitions(Cyph3D PRIVATE GLFW_INCLUDE_NONE)
 target_link_libraries(Cyph3D PRIVATE glm::glm)
 target_compile_definitions(Cyph3D PRIVATE GLM_ENABLE_EXPERIMENTAL)
 target_compile_definitions(Cyph3D PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
+target_compile_definitions(Cyph3D PRIVATE GLM_FORCE_QUAT_DATA_XYZW)
 # ---- Dependency: Neargye/magic_enum ----
 target_link_libraries(Cyph3D PRIVATE magic_enum::magic_enum)
 # ---- Dependency: nlohmann/json ----

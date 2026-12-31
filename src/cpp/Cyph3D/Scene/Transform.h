@@ -81,7 +81,7 @@ public:
 private:
 	// mandatory, base data. also used for getLocal[Position/Rotation/Scale]()
 	glm::vec3 _localPosition = glm::vec3(0);
-	glm::quat _localRotation = glm::quat(1, 0, 0, 0);
+	glm::quat _localRotation = glm::quat(0, 0, 0, 1);
 	glm::vec3 _localScale = glm::vec3(1);
 
 	// used for getWorld[Position/Rotation/Scale]()

@@ -283,7 +283,7 @@ const glm::mat4& c3d::Transform::getWorldToLocalMatrix() const
 
 c3d::Transform::Transform():
 	_localPosition(0),
-	_localRotation(glm::identity<glm::quat>()),
+	_localRotation(0.0f, 0.0f, 0.0f, 1.0f),
 	_localScale(1),
 	_owner(nullptr)
 {
@@ -376,7 +376,7 @@ void c3d::Transform::recalculateWorldCache() const
 		parentLTW = glm::mat4(1);
 
 		parentPos = glm::vec3(0);
-		parentRot = glm::quat(1, 0, 0, 0);
+		parentRot = glm::quat(0, 0, 0, 1);
 		parentScale = glm::vec3(1);
 	}
 

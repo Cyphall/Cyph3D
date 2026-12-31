@@ -250,7 +250,7 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 				if (previousSubmit && state->renderedSamples % 1024 == 0)
 				{
 					previousSubmit->waitFinished();
-					cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getAsyncComputeQueue());
+					cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncCompute));
 					state->previewImage = renderer.postProcess(cmdRec);
 					cmdRec.submit();
 				}
@@ -258,7 +258,7 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 				uint32_t samples = std::min(state->totalSamples - state->renderedSamples, 64u);
 
 				{
-					cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getAsyncComputeQueue());
+					cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncCompute));
 					renderer.traceRays(cmdRec, samples);
 					currentSubmit = cmdRec.submit();
 				}
@@ -284,7 +284,7 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 
 			cgpu::BufferPtr stagingBuffer;
 			{
-				cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getAsyncGraphicsQueue());
+				cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
 				cgpu::ImagePtr renderImage = renderer.postProcess(cmdRec);
 

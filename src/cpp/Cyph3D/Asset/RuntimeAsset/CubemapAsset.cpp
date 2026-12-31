@@ -143,7 +143,7 @@ void c3d::CubemapAsset::load_async()
 	}
 
 	// upload staging buffer to image
-	auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncTransferQueue());
+	auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncTransfer));
 
 	std::vector<cgpu::CommandRecorder::CopyBufferToImageParams::Range> ranges;
 	vk::DeviceSize bufferOffset = 0;

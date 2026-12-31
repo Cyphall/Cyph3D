@@ -92,7 +92,7 @@ c3d::ObjectSerialization c3d::Entity::serialize() const
 {
 	ObjectSerialization entitySerialization;
 
-	entitySerialization.version = 1;
+	entitySerialization.version = 2;
 	entitySerialization.identifier = "Entity";
 
 	entitySerialization.data["name"] = getName();
@@ -103,7 +103,7 @@ c3d::ObjectSerialization c3d::Entity::serialize() const
 	glm::vec3 position = transform.getLocalPosition();
 	transformData["position"] = {position.x, position.y, position.z};
 	glm::quat rotation = transform.getLocalRotation();
-	transformData["rotation"] = {rotation.w, rotation.x, rotation.y, rotation.z};
+	transformData["rotation"] = {rotation.x, rotation.y, rotation.z, rotation.w};
 	glm::vec3 scale = transform.getLocalScale();
 	transformData["scale"] = {scale.x, scale.y, scale.z};
 
@@ -128,7 +128,10 @@ void c3d::Entity::deserialize(const ObjectSerialization& entitySerialization)
 	Transform& transform = getTransform();
 	transform.setLocalPosition(glm::make_vec3(entitySerialization.data["transform"]["position"].get<std::vector<float>>().data()));
 	std::vector<float> quat = entitySerialization.data["transform"]["rotation"].get<std::vector<float>>();
-	transform.setLocalRotation(glm::quat(quat[0], quat[1], quat[2], quat[3]));
+	if (entitySerialization.version < 2)
+		transform.setLocalRotation(glm::quat(quat[1], quat[2], quat[3], quat[0]));
+	else
+		transform.setLocalRotation(glm::quat(quat[0], quat[1], quat[2], quat[3]));
 	transform.setLocalScale(glm::make_vec3(entitySerialization.data["transform"]["scale"].get<std::vector<float>>().data()));
 
 	for (const nlohmann::ordered_json& json : entitySerialization.data["components"])

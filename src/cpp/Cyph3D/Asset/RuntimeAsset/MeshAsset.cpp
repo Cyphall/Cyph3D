@@ -208,7 +208,7 @@ void c3d::MeshAsset::load_async()
 			}};
 		}
 
-		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getAsyncComputeQueue());
+		auto commandRecorder = assetCommandContext->createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncCompute));
 
 		commandRecorder.buildBLAS({
 			.blas = _blas,
