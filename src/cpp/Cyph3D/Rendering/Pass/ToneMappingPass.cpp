@@ -29,7 +29,7 @@ c3d::ToneMappingPassOutput c3d::ToneMappingPass::onRender(cgpu::CommandRecorder&
 			parameters.u_srcImage = ctx.getSampledImageDescriptor(input.lightImage);
 			parameters.u_dstImage = ctx.getStorageImageDescriptor(_outputImage, cgpu::StorageAccess::eWriteonly);
 
-			ctx.dispatch(_computeShaderState, {cgpu::alignUp(_size, glm::uvec2{8u}) / 8u, 1}, parameters);
+			ctx.dispatch(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
 		},
 	});
 
