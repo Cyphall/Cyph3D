@@ -5,6 +5,7 @@
 #include <Cyph3D/Rendering/Pass/NormalizationPass.h>
 #include <Cyph3D/Rendering/Pass/PathTracePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
+#include <Cyph3D/Rendering/Pass/ZPrepass.h>
 #include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
 
 namespace c3d
@@ -12,13 +13,14 @@ namespace c3d
 class PathTracingSceneRenderer : public SceneRenderer
 {
 public:
-	explicit PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers);
+	explicit PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers, bool allowDepthOutput);
 
 	void setSampleCountPerRender(uint32_t count);
 
 	void setAccumulationOnlyMode(bool enabled);
 
 private:
+	std::optional<ZPrepass> _zPrepass;
 	PathTracePass _pathTracePass;
 	NormalizationPass _normalizationPass;
 	ExposurePass _exposurePass;
@@ -29,7 +31,18 @@ private:
 
 	bool _accumulationOnlyMode = false;
 
-	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
+	void onRender(
+		cgpu::CommandRecorder& commandRecorder,
+		std::span<const glm::mat4> viewMatrices,
+		std::span<const glm::mat4> projectionMatrices,
+		float exposure,
+		const RenderRegistry& registry,
+		bool sceneChanged,
+		bool cameraChanged,
+		const cgpu::ImagePtr& outColor,
+		const std::optional<cgpu::ImagePtr>& outDepth
+	) override;
+
 	void onResize() override;
 };
 }

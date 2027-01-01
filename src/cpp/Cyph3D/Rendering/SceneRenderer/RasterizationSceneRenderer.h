@@ -15,8 +15,6 @@ class RasterizationSceneRenderer : public SceneRenderer
 public:
 	explicit RasterizationSceneRenderer(glm::uvec2 size, uint32_t layers);
 
-	void submitDepthImage(const cgpu::ImagePtr& depthImage);
-
 private:
 	ShadowMapPass _shadowMapPass;
 	ZPrepass _zPrepass;
@@ -25,9 +23,18 @@ private:
 	BloomPass _bloomPass;
 	ToneMappingPass _toneMappingPass;
 
-	std::optional<cgpu::ImagePtr> _resolvedDepthImage;
+	void onRender(
+		cgpu::CommandRecorder& commandRecorder,
+		std::span<const glm::mat4> viewMatrices,
+		std::span<const glm::mat4> projectionMatrices,
+		float exposure,
+		const RenderRegistry& registry,
+		bool sceneChanged,
+		bool cameraChanged,
+		const cgpu::ImagePtr& outColor,
+		const std::optional<cgpu::ImagePtr>& outDepth
+	) override;
 
-	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
 	void onResize() override;
 };
 }

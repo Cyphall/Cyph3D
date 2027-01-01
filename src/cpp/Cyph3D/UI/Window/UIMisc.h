@@ -35,7 +35,8 @@ private:
 		std::chrono::time_point<std::chrono::high_resolution_clock> startTime{};
 		std::atomic<std::chrono::time_point<std::chrono::high_resolution_clock>> lastTraceTime{};
 
-		std::atomic<cgpu::ImagePtr> previewImage{}; // Nullable
+		cgpu::ImagePtr outColorImage{};
+		std::atomic_bool displayPreview{false};
 
 		std::atomic_bool forceFinish{false};
 

@@ -113,10 +113,10 @@ void c3d::UIMisc::show()
 				glm::vec2 targetPreviewExtent = glm::vec2{640.0f, 360.0f} * Engine::getWindow().getPixelScale();
 				glm::vec2 previewExtent = _renderToFileData->state.extent;
 				previewExtent /= glm::compMax(previewExtent / targetPreviewExtent);
-				if (state.previewImage.load())
+				if (state.displayPreview.load())
 				{
 					ImGui::Image(
-						ImGui_ImplCyphGPU_ToTextureID(state.previewImage.load()),
+						ImGui_ImplCyphGPU_ToTextureID(state.outColorImage),
 						previewExtent,
 						ImVec2(0, 0),
 						ImVec2(1, 1)
@@ -230,6 +230,18 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 	_renderToFileData->state.camera.setAspectRatio(static_cast<float>(resolution.x) / static_cast<float>(resolution.y));
 	_renderToFileData->state.outputFile = *filePath;
 	_renderToFileData->state.startTime = std::chrono::high_resolution_clock::now();
+	_renderToFileData->state.outColorImage = cgpu::Image::create(
+		Engine::getDeviceSession(),
+		{
+			.name = "Render-to-file image",
+			.format = vk::Format::eR8G8B8A8Unorm,
+			.extent = {resolution, 1},
+			.usages =
+				vk::ImageUsageFlagBits2KHR::eStorage |
+				vk::ImageUsageFlagBits2KHR::eSampled |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
+		}
+	);
 
 	Engine::getScene().onPreRender(_renderToFileData->state.registry, _renderToFileData->state.camera);
 
@@ -251,8 +263,10 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 				{
 					previousSubmit->waitFinished();
 					cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eAsyncCompute));
-					state->previewImage = renderer.postProcess(cmdRec);
+					renderer.postProcess(cmdRec, state->outColorImage);
 					cmdRec.submit();
+
+					state->displayPreview.store(true);
 				}
 
 				uint32_t samples = std::min(state->totalSamples - state->renderedSamples, 64u);
@@ -286,43 +300,26 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 			{
 				cgpu::CommandRecorder cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
-				cgpu::ImagePtr renderImage = renderer.postProcess(cmdRec);
-
-				cgpu::ImagePtr conversionImage = cgpu::Image::create(
-					Engine::getDeviceSession(),
-					{
-						.name = "Render-to-file conversion image",
-						.format = vk::Format::eR8G8B8A8Unorm,
-						.extent = {state->extent, 1},
-						.usages =
-							vk::ImageUsageFlagBits2KHR::eTransferDst |
-							vk::ImageUsageFlagBits2KHR::eTransferSrc,
-					}
-				);
-
-				cmdRec.blit({
-					.src_image = renderImage,
-					.dst_image = conversionImage,
-				});
+				renderer.postProcess(cmdRec, state->outColorImage);
 
 				stagingBuffer = cgpu::Buffer::create(
 					Engine::getDeviceSession(),
 					{
 						.name = "Render-to-file staging buffer",
-						.size = conversionImage->calcByteSize({0, 1}, 1),
+						.size = state->outColorImage->calcByteSize({0, 1}, 1),
 						.usages = vk::BufferUsageFlagBits2::eTransferDst,
 						.memory_type = cgpu::MemoryType::eCPUCached,
 					}
 				);
 
 				cmdRec.copyImageToBuffer({
-					.src_image = conversionImage,
+					.src_image = state->outColorImage,
 					.dst_buffer = stagingBuffer,
 				});
 
 				cmdRec.submit().waitFinished();
 
-				state->previewImage = renderImage;
+				state->displayPreview.store(true);
 			}
 
 			cmdCtx.finish();

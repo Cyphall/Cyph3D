@@ -13,12 +13,17 @@ c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size, uin
 {
 }
 
-void c3d::RasterizationSceneRenderer::submitDepthImage(const cgpu::ImagePtr& depthImage)
-{
-	_resolvedDepthImage = depthImage;
-}
-
-cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+void c3d::RasterizationSceneRenderer::onRender(
+	cgpu::CommandRecorder& commandRecorder,
+	std::span<const glm::mat4> viewMatrices,
+	std::span<const glm::mat4> projectionMatrices,
+	float exposure,
+	const RenderRegistry& registry,
+	bool sceneChanged,
+	bool cameraChanged,
+	const cgpu::ImagePtr& outColor,
+	const std::optional<cgpu::ImagePtr>& outDepth
+)
 {
 	// Shadow map pass
 
@@ -36,6 +41,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 		.registry = registry,
 		.viewMatrices = viewMatrices,
 		.projectionMatrices = projectionMatrices,
+		.outDepthImage = std::nullopt,
 	};
 
 	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
@@ -50,12 +56,10 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 		.directionalShadowMapInfos = shadowMapPassOutput.directionalShadowMapInfos,
 		.pointShadowMapInfos = shadowMapPassOutput.pointShadowMapInfos,
 		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance,
-		.resolvedDepthImage = _resolvedDepthImage,
+		.outDepthImage = outDepth,
 	};
 
 	LightingPassOutput lightingPassOutput = _lightingPass.render(commandRecorder, lightingPassInput);
-
-	_resolvedDepthImage = std::nullopt;
 
 	// Exposure pass
 
@@ -78,11 +82,10 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 
 	ToneMappingPassInput toneMappingPassInput{
 		.lightImage = bloomPassOutput.lightImage,
+		.outColorImage = outColor,
 	};
 
-	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(commandRecorder, toneMappingPassInput);
-
-	return toneMappingPassOutput.colorImage;
+	_toneMappingPass.render(commandRecorder, toneMappingPassInput);
 }
 
 void c3d::RasterizationSceneRenderer::onResize()

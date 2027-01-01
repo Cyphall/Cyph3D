@@ -9,11 +9,11 @@ class Camera;
 struct ToneMappingPassInput
 {
 	const cgpu::ImagePtr& lightImage;
+	const cgpu::ImagePtr& outColorImage;
 };
 
 struct ToneMappingPassOutput
 {
-	const cgpu::ImagePtr& colorImage;
 };
 
 class ToneMappingPass : public RenderPass<ToneMappingPassInput, ToneMappingPassOutput>
@@ -24,12 +24,8 @@ public:
 private:
 	cgpu::ComputeShaderStatePtr _computeShaderState;
 
-	cgpu::ImagePtr _outputImage;
-
 	void createPipelineState();
-	void createImage();
 
 	ToneMappingPassOutput onRender(cgpu::CommandRecorder& commandRecorder, ToneMappingPassInput& input) override;
-	void onResize() override;
 };
 }

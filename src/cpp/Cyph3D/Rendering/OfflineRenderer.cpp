@@ -37,7 +37,7 @@ void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t ray
 	_firstTrace = false;
 }
 
-cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
+void c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec, const cgpu::ImagePtr& outColor)
 {
 	// Normalization pass
 
@@ -69,9 +69,8 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 
 	ToneMappingPassInput toneMappingPassInput{
 		.lightImage = bloomPassOutput.lightImage,
+		.outColorImage = outColor,
 	};
 
-	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(cmdRec, toneMappingPassInput);
-
-	return toneMappingPassOutput.colorImage;
+	_toneMappingPass.render(cmdRec, toneMappingPassInput);
 }

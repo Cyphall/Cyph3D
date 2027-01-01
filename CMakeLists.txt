@@ -216,7 +216,6 @@ cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
 	"src/slang/Cyph3D/shadow mapping/directional light.slang"
 	"src/slang/Cyph3D/shadow mapping/point light.slang"
 	"src/slang/Cyph3D/z-prepass/z-prepass.slang"
-	"src/slang/Cyph3D/generic/2d copy.slang"
 )
 
 target_resources(Cyph3D resources "resources"

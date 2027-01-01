@@ -42,7 +42,7 @@ c3d::RenderRegistry c3d::UIViewport::_renderRegistry;
 
 std::unique_ptr<c3d::ObjectPicker> c3d::UIViewport::_objectPicker;
 
-std::optional<cgpu::ImagePtr> c3d::UIViewport::_lastViewportImage;
+std::optional<cgpu::ImagePtr> c3d::UIViewport::_viewportImage;
 
 std::optional<c3d::VRContext> c3d::UIViewport::_vrContext;
 std::string c3d::UIViewport::_vrInitFailedReason;
@@ -84,7 +84,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 					_sceneRenderer = std::make_unique<RasterizationSceneRenderer>(viewportSize, 1);
 					break;
 				case RendererType::PathTracing:
-					_sceneRenderer = std::make_unique<PathTracingSceneRenderer>(viewportSize, 1);
+					_sceneRenderer = std::make_unique<PathTracingSceneRenderer>(viewportSize, 1, false);
 					break;
 				}
 			}
@@ -97,6 +97,21 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				if (_sceneRenderer->getSize() != viewportSize)
 				{
 					_sceneRenderer->resize(viewportSize);
+				}
+
+				if (!_viewportImage || glm::uvec2{(*_viewportImage)->getDesc().extent} != viewportSize)
+				{
+					_viewportImage = cgpu::Image::create(
+						Engine::getDeviceSession(),
+						{
+							.name = "Viewport image",
+							.format = vk::Format::eA2B10G10R10UnormPack32,
+							.extent = {viewportSize, 1},
+							.usages =
+								vk::ImageUsageFlagBits2KHR::eStorage |
+								vk::ImageUsageFlagBits2KHR::eSampled,
+						}
+					);
 				}
 
 				_camera.setAspectRatio(static_cast<float>(viewportSize.x) / static_cast<float>(viewportSize.y));
@@ -114,6 +129,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				pathTracingSceneRenderer->setSampleCountPerRender(UIMisc::viewportSampleCount());
 			}
 
+			bool displayViewportImage = false;
 			if (!UIMisc::isRenderToFileInProgress())
 			{
 				uint64_t currentSceneChangeVersion = Scene::getChangeVersion();
@@ -128,22 +144,23 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				if (_vrContext)
 				{
 					_vrContext->onUpdate(commandContext, _camera, _renderRegistry, sceneChanged, cameraChanged);
-					_lastViewportImage = std::nullopt;
 				}
 				else
 				{
 					auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
-					_lastViewportImage = _sceneRenderer->render(commandRecorder, {{_camera.getView()}}, {{_camera.getProjection()}}, _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged);
+					_sceneRenderer->render(commandRecorder, {{_camera.getView()}}, {{_camera.getProjection()}}, _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged, *_viewportImage, std::nullopt);
 					commandRecorder.submit();
+
+					displayViewportImage = true;
 				}
 
 				_sceneChangeVersion = currentSceneChangeVersion;
 			}
 
-			if (_lastViewportImage)
+			if (displayViewportImage)
 			{
 				ImGui::Image(
-					ImGui_ImplCyphGPU_ToTextureID(*_lastViewportImage),
+					ImGui_ImplCyphGPU_ToTextureID(*_viewportImage),
 					glm::vec2(_sceneRenderer->getSize()),
 					ImVec2(0, 0),
 					ImVec2(1, 1)
@@ -393,7 +410,7 @@ void c3d::UIViewport::shutdown()
 {
 	_sceneRenderer = {};
 	_objectPicker = {};
-	_lastViewportImage = {};
+	_viewportImage = {};
 }
 
 bool c3d::UIViewport::isVREnabled()

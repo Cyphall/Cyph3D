@@ -4,7 +4,7 @@
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
 
-c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers):
+c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers, bool allowDepthOutput):
 	SceneRenderer("Path tracing SceneRenderer", size),
 	_pathTracePass(size, layers),
 	_normalizationPass(size, layers),
@@ -12,6 +12,10 @@ c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_
 	_bloomPass(size, layers),
 	_toneMappingPass(size, layers)
 {
+	if (allowDepthOutput)
+	{
+		_zPrepass.emplace(size, layers);
+	}
 }
 
 void c3d::PathTracingSceneRenderer::setSampleCountPerRender(uint32_t count)
@@ -24,8 +28,34 @@ void c3d::PathTracingSceneRenderer::setAccumulationOnlyMode(bool enabled)
 	_accumulationOnlyMode = enabled;
 }
 
-cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+void c3d::PathTracingSceneRenderer::onRender(
+	cgpu::CommandRecorder& commandRecorder,
+	std::span<const glm::mat4> viewMatrices,
+	std::span<const glm::mat4> projectionMatrices,
+	float exposure,
+	const RenderRegistry& registry,
+	bool sceneChanged,
+	bool cameraChanged,
+	const cgpu::ImagePtr& outColor,
+	const std::optional<cgpu::ImagePtr>& outDepth
+)
 {
+	if (outDepth)
+	{
+		assert(_zPrepass);
+
+		// Z prepass
+
+		ZPrepassInput zPrepassInput{
+			.registry = registry,
+			.viewMatrices = viewMatrices,
+			.projectionMatrices = projectionMatrices,
+			.outDepthImage = outDepth,
+		};
+
+		_zPrepass->render(commandRecorder, zPrepassInput);
+	}
+
 	// Path trace pass
 
 	PathTracePassInput pathTracePassInput{
@@ -41,7 +71,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 
 	if (_accumulationOnlyMode)
 	{
-		return {};
+		return;
 	}
 
 	// Normalization pass
@@ -74,15 +104,18 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 
 	ToneMappingPassInput toneMappingPassInput{
 		.lightImage = bloomPassOutput.lightImage,
+		.outColorImage = outColor,
 	};
 
-	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(commandRecorder, toneMappingPassInput);
-
-	return toneMappingPassOutput.colorImage;
+	_toneMappingPass.render(commandRecorder, toneMappingPassInput);
 }
 
 void c3d::PathTracingSceneRenderer::onResize()
 {
+	if (_zPrepass)
+	{
+		_zPrepass->resize(_size);
+	}
 	_pathTracePass.resize(_size);
 	_normalizationPass.resize(_size);
 	_exposurePass.resize(_size);

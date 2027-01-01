@@ -23,6 +23,14 @@ c3d::ZPrepass::ZPrepass(glm::uvec2 size, uint32_t layers):
 
 c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecorder, ZPrepassInput& input)
 {
+	std::optional<cgpu::CommandRecorder::GraphicsPassParams::DepthStencilAttachment::Resolve> resolve;
+	if (input.outDepthImage)
+	{
+		resolve = {{
+			.image = *input.outDepthImage,
+		}};
+	}
+
 	commandRecorder.graphicsPass({
 		.layer_mode = cgpu::CommandRecorder::GraphicsPassParams::MultiviewMask{(1u << _layers) - 1},
 		.depth_stencil_attachment = {{
@@ -30,6 +38,7 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 			.load_op = vk::AttachmentLoadOp::eClear,
 			.store_op = vk::AttachmentStoreOp::eStore,
 			.clear_depth_value = 1.0f,
+			.resolve = resolve,
 		}},
 		.callback = [&](cgpu::GraphicsPassContext& ctx) {
 			ctx.bindPipelineStates(

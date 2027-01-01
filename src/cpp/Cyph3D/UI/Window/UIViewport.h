@@ -58,7 +58,7 @@ private:
 
 	static std::unique_ptr<ObjectPicker> _objectPicker;
 
-	static std::optional<cgpu::ImagePtr> _lastViewportImage;
+	static std::optional<cgpu::ImagePtr> _viewportImage;
 
 	static std::optional<VRContext> _vrContext;
 	static std::string _vrInitFailedReason;

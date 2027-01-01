@@ -11,6 +11,7 @@ struct ZPrepassInput
 	const RenderRegistry& registry;
 	std::span<const glm::mat4> viewMatrices;
 	std::span<const glm::mat4> projectionMatrices;
+	const std::optional<cgpu::ImagePtr>& outDepthImage;
 };
 
 struct ZPrepassOutput

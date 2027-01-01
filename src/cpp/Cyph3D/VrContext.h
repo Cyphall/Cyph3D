@@ -28,8 +28,6 @@ private:
 
 	std::optional<RasterizationSceneRenderer> _renderer;
 
-	cgpu::ComputeShaderStatePtr _computeShader;
-
 	void createContext();
 	void createContextSession();
 	void createDevice();

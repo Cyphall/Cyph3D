@@ -20,7 +20,7 @@ public:
 
 	void traceRays(cgpu::CommandRecorder& cmdRec, uint32_t rayCount);
 
-	cgpu::ImagePtr postProcess(cgpu::CommandRecorder& cmdRec);
+	void postProcess(cgpu::CommandRecorder& cmdRec, const cgpu::ImagePtr& outColor);
 
 private:
 	Camera* _camera;

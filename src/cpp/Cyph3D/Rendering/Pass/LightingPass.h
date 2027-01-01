@@ -16,7 +16,7 @@ struct LightingPassInput
 	const std::vector<std::optional<DirectionalShadowMapInfo>>& directionalShadowMapInfos;
 	const std::vector<std::optional<PointShadowMapInfo>>& pointShadowMapInfos;
 	float pointLightMaxDistance;
-	const std::optional<cgpu::ImagePtr>& resolvedDepthImage;
+	const std::optional<cgpu::ImagePtr>& outDepthImage;
 };
 
 struct LightingPassOutput

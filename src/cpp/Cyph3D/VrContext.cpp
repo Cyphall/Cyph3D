@@ -56,13 +56,6 @@ c3d::VRContext::VRContext()
 	createProjectionLayer();
 
 	_renderer.emplace(_projectionLayer->getDesc().extent, 2);
-
-	_computeShader = cgpu::ComputeShaderState::create(
-		Engine::getDeviceSession(),
-		{
-			.compute_shader = {.source = "Cyph3D/generic/2d copy.slang"},
-		}
-	);
 }
 
 bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
@@ -155,8 +148,6 @@ bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, cons
 				{
 					auto cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
-					_renderer->submitDepthImage(depthImage);
-
 					std::array<glm::mat4, 2> viewMatrices;
 					std::array<glm::mat4, 2> projectionMatrices;
 					for (auto [i, view] : std::views::enumerate(viewLocation.views))
@@ -165,29 +156,7 @@ bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, cons
 						projectionMatrices[i] = xrFovToProjectionMatrix(view.fov);
 					}
 
-					auto renderedImage = _renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, cameraChanged);
-
-					cmdRec.computePass({
-						.callback = [&](cgpu::ComputePassContext& ctx) {
-							using namespace cgpu::shader_types;
-							struct
-							{
-								uint2 u_extent;
-
-								Texture2D<>::Handle u_src;
-								WTexture2D<>::Handle u_dst;
-							} parameters{};
-
-							parameters.u_extent = _projectionLayer->getDesc().extent;
-
-							for (uint32_t layer = 0; layer < 2; layer++)
-							{
-								parameters.u_src = ctx.getSampledImageDescriptor(renderedImage, {.layers = {{layer, 1}}});
-								parameters.u_dst = ctx.getStorageImageDescriptor(colorImage, cgpu::StorageAccess::eWriteonly, {.format = vk::Format::eR8G8B8A8Unorm, .layers = {{layer, 1}}});
-								ctx.dispatchThreads(_computeShader, {_projectionLayer->getDesc().extent, 1}, {16, 16, 1}, parameters);
-							}
-						},
-					});
+					_renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, cameraChanged, colorImage, depthImage);
 
 					cmdRec.submit();
 				}

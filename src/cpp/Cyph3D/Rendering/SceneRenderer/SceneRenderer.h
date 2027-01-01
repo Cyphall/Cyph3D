@@ -13,7 +13,18 @@ public:
 	SceneRenderer(std::string_view name, glm::uvec2 size);
 	virtual ~SceneRenderer() = default;
 
-	cgpu::ImagePtr render(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged);
+	void render(
+		cgpu::CommandRecorder& commandRecorder,
+		std::span<const glm::mat4> viewMatrices,
+		std::span<const glm::mat4> projectionMatrices,
+		float exposure,
+		const RenderRegistry& registry,
+		bool sceneChanged,
+		bool cameraChanged,
+		const cgpu::ImagePtr& outColor,
+		const std::optional<cgpu::ImagePtr>& outDepth
+	);
+
 	void resize(glm::uvec2 size);
 
 	glm::uvec2 getSize() const;
@@ -23,7 +34,6 @@ public:
 	static const vk::Format ACCUMULATION_FORMAT;
 	static const vk::Format DIRECTIONAL_SHADOW_MAP_DEPTH_FORMAT;
 	static const vk::Format POINT_SHADOW_MAP_DEPTH_FORMAT;
-	static const vk::Format FINAL_COLOR_FORMAT;
 
 protected:
 	std::string _name;
@@ -31,7 +41,18 @@ protected:
 
 	bool _firstRender = true;
 
-	virtual cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) = 0;
+	virtual void onRender(
+		cgpu::CommandRecorder& commandRecorder,
+		std::span<const glm::mat4> viewMatrices,
+		std::span<const glm::mat4> projectionMatrices,
+		float exposure,
+		const RenderRegistry& registry,
+		bool sceneChanged,
+		bool cameraChanged,
+		const cgpu::ImagePtr& outColor,
+		const std::optional<cgpu::ImagePtr>& outDepth
+	) = 0;
+
 	virtual void onResize() = 0;
 };
 }

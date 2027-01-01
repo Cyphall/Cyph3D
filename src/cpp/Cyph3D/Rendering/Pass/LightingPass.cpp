@@ -67,10 +67,10 @@ c3d::LightingPass::LightingPass(glm::uvec2 size, uint32_t layers):
 c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& commandRecorder, LightingPassInput& input)
 {
 	std::optional<cgpu::CommandRecorder::GraphicsPassParams::DepthStencilAttachment::Resolve> resolve;
-	if (input.resolvedDepthImage)
+	if (input.outDepthImage)
 	{
 		resolve = {{
-			.image = *input.resolvedDepthImage,
+			.image = *input.outDepthImage,
 		}};
 	}
 
