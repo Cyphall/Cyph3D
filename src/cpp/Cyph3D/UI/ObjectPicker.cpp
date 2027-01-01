@@ -74,9 +74,9 @@ c3d::Entity* c3d::ObjectPicker::getPickedEntity(const Camera& camera, const Rend
 				using namespace cgpu::shader_types;
 				struct
 				{
-					float4x4 u_mvpMatrix{};
-					PositionVertexData* u_vertexList{};
-					int32_t u_objectIndex{};
+					float4x4 u_mvpMatrix;
+					PositionVertexData* u_vertexList;
+					int32_t u_objectIndex;
 				} parameters{};
 
 				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();

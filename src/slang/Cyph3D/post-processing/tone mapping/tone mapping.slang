@@ -3,8 +3,8 @@
 cbuffer Parameters
 {
 	uint2 u_size;
-	Texture2D::Handle u_srcImage;
-	WTexture2D::Handle u_dstImage;
+	Texture2D<>::Handle u_srcImage;
+	WTexture2D<>::Handle u_dstImage;
 };
 
 // https://iolite-engine.com/blog_posts/minimal_agx_implementation

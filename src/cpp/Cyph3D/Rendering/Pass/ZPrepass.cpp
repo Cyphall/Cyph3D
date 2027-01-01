@@ -46,8 +46,8 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 				using namespace cgpu::shader_types;
 				struct
 				{
-					float4x4 u_mvpMatrix{};
-					PositionVertexData* u_vertexList{};
+					float4x4 u_mvpMatrix;
+					PositionVertexData* u_vertexList;
 				} parameters{};
 
 				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();

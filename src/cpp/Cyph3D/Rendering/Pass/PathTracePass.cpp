@@ -22,23 +22,24 @@
 namespace
 {
 using namespace cgpu::shader_types;
+using namespace c3d;
 
 struct GPUInstance
 {
-	float3x3 normalMatrix{};
-	c3d::PositionVertexData* positionVertexBuffer{};
-	c3d::MaterialVertexData* materialVertexBuffer{};
-	uint32_t* indexBuffer{};
-	Texture2D<>::Handle albedoImage{};
-	Texture2D<>::Handle normalImage{};
-	Texture2D<>::Handle roughnessImage{};
-	Texture2D<>::Handle metalnessImage{};
-	Texture2D<>::Handle displacementImage{};
-	Texture2D<>::Handle emissiveImage{};
-	float3 albedoValue{};
-	float roughnessValue{};
-	float metalnessValue{};
-	float emissiveScale{};
+	float3x3 normalMatrix;
+	PositionVertexData* positionVertexBuffer;
+	MaterialVertexData* materialVertexBuffer;
+	uint3* indexBuffer;
+	Texture2D<float3>::Handle albedoImage;
+	Texture2D<float2>::Handle normalImage;
+	Texture2D<float>::Handle roughnessImage;
+	Texture2D<float>::Handle metalnessImage;
+	Texture2D<float>::Handle displacementImage;
+	Texture2D<float>::Handle emissiveImage;
+	float3 albedoValue;
+	float roughnessValue;
+	float metalnessValue;
+	float emissiveScale;
 };
 
 void uvToRay(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invProjectionMatrix, cgpu::shader_types::float3& origin, cgpu::shader_types::float3& direction)
@@ -105,7 +106,7 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 					instancePtr[i].normalMatrix = glm::inverseTranspose(glm::mat3(model.transform.getLocalToWorldMatrix()));
 					instancePtr[i].positionVertexBuffer = ctx.getBufferDevicePtr<PositionVertexData>(model.mesh.getPositionVertexBuffer(), cgpu::StorageAccess::eReadonly);
 					instancePtr[i].materialVertexBuffer = ctx.getBufferDevicePtr<MaterialVertexData>(model.mesh.getMaterialVertexBuffer(), cgpu::StorageAccess::eReadonly);
-					instancePtr[i].indexBuffer = ctx.getBufferDevicePtr<uint32_t>(model.mesh.getIndexBuffer(), cgpu::StorageAccess::eReadonly);
+					instancePtr[i].indexBuffer = ctx.getBufferDevicePtr<uint3>(model.mesh.getIndexBuffer(), cgpu::StorageAccess::eReadonly);
 					instancePtr[i].albedoImage = albedoImage ? ctx.getSampledImageDescriptor(*albedoImage) : nullptr;
 					instancePtr[i].normalImage = normalImage ? ctx.getSampledImageDescriptor(*normalImage) : nullptr;
 					instancePtr[i].roughnessImage = roughnessImage ? ctx.getSampledImageDescriptor(*roughnessImage) : nullptr;
@@ -127,8 +128,8 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				GPUInstance* u_instanceBuffer;
 				SamplerState::Handle u_sampler;
 				SamplerState::Handle u_skyboxSampler;
-				RWTexture2D<>::Handle u_lightImage;
-				TextureCube<>::Handle u_skyboxImage;
+				RWTexture2D<float4>::Handle u_lightImage;
+				TextureCube<float3>::Handle u_skyboxImage;
 				float3x3 u_skyboxRotation;
 				float3 u_rayOriginTL;
 				float3 u_rayOriginTR;

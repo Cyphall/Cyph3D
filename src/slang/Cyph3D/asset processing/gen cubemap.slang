@@ -3,8 +3,8 @@
 cbuffer Parameters
 {
 	float4x4 u_viewProjectionInv;
-	Texture2D::Handle u_equirectangularImage;
-	WTexture2D::Handle u_cubemapImage;
+	Texture2D<>::Handle u_equirectangularImage;
+	WTexture2D<>::Handle u_cubemapImage;
 	SamplerState::Handle u_sampler;
 	uint2 u_size;
 	float2 u_invSizeF;

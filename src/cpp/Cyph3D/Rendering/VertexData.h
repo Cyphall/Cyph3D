@@ -1,18 +1,18 @@
 #pragma once
 
-#include <glm/glm.hpp>
+#include <CyphGPU/ShaderTypes.hpp>
 
 namespace c3d
 {
 struct PositionVertexData
 {
-	glm::vec3 position;
+	cgpu::shader_types::float3 pos;
 };
 
 struct MaterialVertexData
 {
-	glm::vec2 texCoord;
-	glm::vec3 normal;
-	glm::vec4 tangent;
+	cgpu::shader_types::float2 texCoord;
+	cgpu::shader_types::float3 normal;
+	cgpu::shader_types::float4 tangent;
 };
 }

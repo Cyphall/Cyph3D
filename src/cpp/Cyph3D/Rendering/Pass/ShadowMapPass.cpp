@@ -248,8 +248,8 @@ c3d::DirectionalShadowMapInfo c3d::ShadowMapPass::renderDirectionalShadowMap(
 				using namespace cgpu::shader_types;
 				struct
 				{
-					float4x4 u_mvpMatrix{};
-					PositionVertexData* u_vertexList{};
+					float4x4 u_mvpMatrix;
+					PositionVertexData* u_vertexList;
 				} parameters{};
 
 				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
@@ -318,7 +318,7 @@ c3d::PointShadowMapInfo c3d::ShadowMapPass::renderPointShadowMap(
 				using namespace cgpu::shader_types;
 				struct
 				{
-					std::array<float4x4, 6> u_vpMatrices;
+					float4x4 u_mvpMatrices[6];
 					float4x4 u_mMatrix;
 					PositionVertexData* u_vertexList;
 					float3 u_lightPos;
@@ -327,7 +327,7 @@ c3d::PointShadowMapInfo c3d::ShadowMapPass::renderPointShadowMap(
 
 				for (int i = 0; i < 6; i++)
 				{
-					parameters.u_vpMatrices[i] = vpMatrices[i] * model.transform.getLocalToWorldMatrix();
+					parameters.u_mvpMatrices[i] = vpMatrices[i] * model.transform.getLocalToWorldMatrix();
 				}
 				parameters.u_mMatrix = model.transform.getLocalToWorldMatrix();
 				parameters.u_vertexList = ctx.getBufferDevicePtr<PositionVertexData>(

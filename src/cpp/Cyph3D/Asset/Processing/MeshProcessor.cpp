@@ -79,13 +79,13 @@ c3d::MeshData processMesh(const std::filesystem::path& input, const std::filesys
 		glm::vec3 bitangent = {-mesh->mBitangents[i].x, -mesh->mBitangents[i].y, -mesh->mBitangents[i].z};
 		glm::vec4 tangentWithSign = {tangent, glm::sign(glm::dot(glm::cross(normal, tangent), bitangent))};
 
-		meshData.positionVertices[i].position = position;
+		meshData.positionVertices[i].pos = position;
 		meshData.materialVertices[i].texCoord = texCoord;
 		meshData.materialVertices[i].normal = normal;
 		meshData.materialVertices[i].tangent = tangentWithSign;
 
-		meshData.boundingBoxMin = glm::min(meshData.boundingBoxMin, meshData.positionVertices[i].position);
-		meshData.boundingBoxMax = glm::max(meshData.boundingBoxMax, meshData.positionVertices[i].position);
+		meshData.boundingBoxMin = glm::min(meshData.boundingBoxMin, position);
+		meshData.boundingBoxMax = glm::max(meshData.boundingBoxMax, position);
 	}
 
 	meshData.indices.resize(mesh->mNumFaces * 3);

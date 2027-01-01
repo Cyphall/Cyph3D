@@ -21,7 +21,7 @@ c3d::NormalizationPassOutput c3d::NormalizationPass::onRender(cgpu::CommandRecor
 			using namespace cgpu::shader_types;
 			struct
 			{
-				Texture2D<>::Handle u_srcImage;
+				Texture2D<float3>::Handle u_srcImage;
 				WTexture2D<>::Handle u_dstImage;
 				uint32_t u_accumulatedSamples;
 				uint2 u_size;

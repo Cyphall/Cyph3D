@@ -1,9 +1,9 @@
 cbuffer Parameters
 {
 	uint2 u_size;
-	Texture2D::Handle u_srcImage;
+	Texture2D<>::Handle u_srcImage;
 	SamplerState::Handle u_sampler;
-	RWTexture2D::Handle u_dstImage;
+	RWTexture2D<>::Handle u_dstImage;
 	float2 u_srcPixelSize;
 	float u_weight;
 };

@@ -26,23 +26,23 @@ using namespace cgpu::shader_types;
 
 struct GPUDirectionalLight
 {
-	float3 fragToLightDirection{};
-	float intensity{};
-	float3 color{};
-	bool castShadows{};
-	float4x4 vpMatrix{};
-	Texture2D<>::Handle image{};
-	float shadowMapTexelWorldSize{};
+	float3 fragToLightDirection;
+	float intensity;
+	float3 color;
+	bool castShadows;
+	float4x4 vpMatrix;
+	Texture2D<float>::Handle image;
+	float shadowMapTexelWorldSize;
 };
 
 struct GPUPointLight
 {
-	float3 pos{};
-	float intensity{};
-	float3 color{};
-	bool castShadows{};
-	TextureCube<>::Handle image{};
-	float maxTexelSizeAtUnitDistance{};
+	float3 pos;
+	float intensity;
+	float3 color;
+	bool castShadows;
+	TextureCube<float>::Handle image;
+	float maxTexelSizeAtUnitDistance;
 };
 
 void uvToDir(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invProjectionMatrix, cgpu::shader_types::float3& direction)
@@ -173,37 +173,37 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				using namespace cgpu::shader_types;
 				struct
 				{
-					GPUDirectionalLight* u_directionalLightList{};
-					GPUPointLight* u_pointLightList{};
-					SamplerState::Handle u_materialSampler{};
-					SamplerComparisonState::Handle u_directionalLightSampler{};
-					SamplerComparisonState::Handle u_pointLightSampler{};
+					GPUDirectionalLight* u_directionalLightList;
+					GPUPointLight* u_pointLightList;
+					SamplerState::Handle u_materialSampler;
+					SamplerComparisonState::Handle u_directionalLightSampler;
+					SamplerComparisonState::Handle u_pointLightSampler;
 					float3 u_rayDirectionTL;
 					float3 u_rayDirectionTR;
 					float3 u_rayDirectionBL;
 					float3 u_rayDirectionBR;
 					float2 u_invExtentF;
-					uint32_t u_frameIndex{};
-					uint32_t u_directionalLightCount{};
-					uint32_t u_pointLightCount{};
-					float u_pointLightMaxDistance{};
+					uint32_t u_frameIndex;
+					uint32_t u_directionalLightCount;
+					uint32_t u_pointLightCount;
+					float u_pointLightMaxDistance;
 
-					float3x3 u_normalMatrix{};
-					float4x4 u_mMatrix{};
-					float4x4 u_mvpMatrix{};
-					PositionVertexData* u_positionVertexList{};
-					MaterialVertexData* u_materialVertexList{};
-					Texture2D<>::Handle u_albedoImage{};
-					Texture2D<>::Handle u_normalImage{};
-					Texture2D<>::Handle u_roughnessImage{};
-					Texture2D<>::Handle u_metalnessImage{};
-					Texture2D<>::Handle u_displacementImage{};
-					Texture2D<>::Handle u_emissiveImage{};
-					float3 u_albedoValue{};
-					float u_roughnessValue{};
-					float u_metalnessValue{};
-					float u_displacementScale{};
-					float u_emissiveScale{};
+					float3x3 u_normalMatrix;
+					float4x4 u_mMatrix;
+					float4x4 u_mvpMatrix;
+					PositionVertexData* u_positionVertexList;
+					MaterialVertexData* u_materialVertexList;
+					Texture2D<float3>::Handle u_albedoImage;
+					Texture2D<float2>::Handle u_normalImage;
+					Texture2D<float>::Handle u_roughnessImage;
+					Texture2D<float>::Handle u_metalnessImage;
+					Texture2D<float>::Handle u_displacementImage;
+					Texture2D<float>::Handle u_emissiveImage;
+					float3 u_albedoValue;
+					float u_roughnessValue;
+					float u_metalnessValue;
+					float u_displacementScale;
+					float u_emissiveScale;
 				} parameters{};
 
 				parameters.u_directionalLightList =

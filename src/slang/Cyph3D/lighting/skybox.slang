@@ -6,7 +6,7 @@ cbuffer Parameters
 	float3 u_rayDirectionBL;
 	float3 u_rayDirectionBR;
 	float2 u_invExtentF;
-	TextureCube::Handle u_image;
+	TextureCube<>::Handle u_image;
 	SamplerState::Handle u_sampler;
 };
 

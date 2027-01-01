@@ -1,7 +1,7 @@
 cbuffer Parameters
 {
 	uint2 u_size;
-	RWTexture2D::Handle u_image;
+	RWTexture2D<>::Handle u_image;
 	float u_exposure;
 };
 
