@@ -58,7 +58,7 @@ c3d::VRContext::VRContext()
 	_renderer.emplace(_projectionLayer->getDesc().extent, 2);
 }
 
-bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged)
 {
 	xr::EventDataBuffer eventData{};
 	while (_contextSession->pollEvent(eventData))
@@ -156,7 +156,7 @@ bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, cons
 						projectionMatrices[i] = xrFovToProjectionMatrix(view.fov);
 					}
 
-					_renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, cameraChanged, colorImage, depthImage);
+					_renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, true, colorImage, depthImage);
 
 					cmdRec.submit();
 				}

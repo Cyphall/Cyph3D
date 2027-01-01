@@ -12,7 +12,7 @@ class VRContext
 public:
 	VRContext();
 
-	bool onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged);
+	bool onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged);
 
 	const std::string& getRuntimeName() const;
 

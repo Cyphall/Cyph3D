@@ -143,7 +143,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 
 				if (_vrContext)
 				{
-					_vrContext->onUpdate(commandContext, _camera, _renderRegistry, sceneChanged, cameraChanged);
+					_vrContext->onUpdate(commandContext, _camera, _renderRegistry, sceneChanged);
 				}
 				else
 				{
