@@ -1,6 +1,7 @@
 #include "VrContext.h"
 
 #include <Cyph3D/Engine.h>
+#include <Cyph3D/Rendering/SceneRenderer/RasterizationSceneRenderer.h>
 #include <Cyph3D/Scene/Camera.h>
 
 #include <CyphGPU/CommandContext.hpp>
@@ -55,7 +56,7 @@ c3d::VRContext::VRContext()
 	pickSwapchainDepthFormat();
 	createProjectionLayer();
 
-	_renderer.emplace(_projectionLayer->getDesc().extent, 2);
+	_renderer.emplace(std::make_unique<RasterizationSceneRenderer>(_projectionLayer->getDesc().extent, 2));
 }
 
 bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, const RenderRegistry& registry, bool sceneChanged)
@@ -156,7 +157,7 @@ bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, cons
 						projectionMatrices[i] = xrFovToProjectionMatrix(view.fov);
 					}
 
-					_renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, true, colorImage, depthImage);
+					(*_renderer)->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, true, colorImage, depthImage);
 
 					cmdRec.submit();
 				}

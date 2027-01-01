@@ -1,12 +1,14 @@
 #pragma once
 
-#include <Cyph3D/Rendering/SceneRenderer/RasterizationSceneRenderer.h>
+#include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
 
 #include <CyphGPU/fwd.hpp>
 #include <CyphVR/fwd.hpp>
 
 namespace c3d
 {
+class Camera;
+
 class VRContext
 {
 public:
@@ -26,7 +28,7 @@ private:
 	vk::Format _swapchainDepthFormat;
 	cvr::ProjectionLayerPtr _projectionLayer;
 
-	std::optional<RasterizationSceneRenderer> _renderer;
+	std::optional<std::unique_ptr<SceneRenderer>> _renderer;
 
 	void createContext();
 	void createContextSession();
