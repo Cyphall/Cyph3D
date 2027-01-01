@@ -18,8 +18,8 @@ public:
 	void submitDepthImage(const cgpu::ImagePtr& depthImage, uint32_t layerIndex);
 
 private:
-	ZPrepass _zPrepass;
 	ShadowMapPass _shadowMapPass;
+	ZPrepass _zPrepass;
 	LightingPass _lightingPass;
 	ExposurePass _exposurePass;
 	BloomPass _bloomPass;

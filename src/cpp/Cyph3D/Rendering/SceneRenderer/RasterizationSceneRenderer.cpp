@@ -4,8 +4,8 @@
 
 c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size):
 	SceneRenderer("Rasterization SceneRenderer", size),
-	_zPrepass(size),
 	_shadowMapPass(size),
+	_zPrepass(size),
 	_lightingPass(size),
 	_exposurePass(size),
 	_bloomPass(size),
@@ -23,16 +23,6 @@ void c3d::RasterizationSceneRenderer::submitDepthImage(const cgpu::ImagePtr& dep
 
 cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
-	// Z prepass
-
-	ZPrepassInput zPrepassInput{
-		.registry = registry,
-		.viewMatrix = viewMatrix,
-		.projectionMatrix = projectionMatrix,
-	};
-
-	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
-
 	// Shadow map pass
 
 	ShadowMapPassInput shadowMapPassInput{
@@ -42,6 +32,16 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	};
 
 	ShadowMapPassOutput shadowMapPassOutput = _shadowMapPass.render(commandRecorder, shadowMapPassInput);
+
+	// Z prepass
+
+	ZPrepassInput zPrepassInput{
+		.registry = registry,
+		.viewMatrix = viewMatrix,
+		.projectionMatrix = projectionMatrix,
+	};
+
+	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
 
 	// Lighting pass
 
