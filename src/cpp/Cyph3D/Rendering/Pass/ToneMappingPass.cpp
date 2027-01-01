@@ -6,8 +6,8 @@
 #include <CyphGPU/ComputePassContext.hpp>
 #include <CyphGPU/ComputeShaderState.hpp>
 
-c3d::ToneMappingPass::ToneMappingPass(glm::uvec2 size):
-	RenderPass(size, "Tone mapping pass")
+c3d::ToneMappingPass::ToneMappingPass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Tone mapping pass")
 {
 	createPipelineState();
 	createImage();
@@ -21,15 +21,19 @@ c3d::ToneMappingPassOutput c3d::ToneMappingPass::onRender(cgpu::CommandRecorder&
 			struct
 			{
 				uint2 u_size;
+
 				Texture2D<>::Handle u_srcImage;
 				WTexture2D<>::Handle u_dstImage;
 			} parameters{};
 
 			parameters.u_size = _size;
-			parameters.u_srcImage = ctx.getSampledImageDescriptor(input.lightImage);
-			parameters.u_dstImage = ctx.getStorageImageDescriptor(_outputImage, cgpu::StorageAccess::eWriteonly);
 
-			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_srcImage = ctx.getSampledImageDescriptor(input.lightImage, {.layers = {{layer, 1}}});
+				parameters.u_dstImage = ctx.getStorageImageDescriptor(_outputImage, cgpu::StorageAccess::eWriteonly, {.layers = {{layer, 1}}});
+				ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 
@@ -65,6 +69,7 @@ void c3d::ToneMappingPass::createImage()
 				vk::ImageUsageFlagBits2KHR::eStorage |
 				vk::ImageUsageFlagBits2KHR::eSampled |
 				vk::ImageUsageFlagBits2KHR::eTransferSrc,
+			.layers = _layers,
 		}
 	);
 }

@@ -6,8 +6,8 @@
 #include <CyphGPU/ComputePassContext.hpp>
 #include <CyphGPU/ComputeShaderState.hpp>
 
-c3d::ExposurePass::ExposurePass(glm::uvec2 size):
-	RenderPass(size, "Exposure pass")
+c3d::ExposurePass::ExposurePass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Exposure pass")
 {
 	createPipelineState();
 }
@@ -20,15 +20,19 @@ c3d::ExposurePassOutput c3d::ExposurePass::onRender(cgpu::CommandRecorder& comma
 			struct
 			{
 				uint2 u_size;
-				RWTexture2D<>::Handle u_image;
 				float u_exposure;
+
+				RWTexture2D<>::Handle u_image;
 			} parameters{};
 
 			parameters.u_size = _size;
-			parameters.u_image = ctx.getStorageImageDescriptor(input.lightImage, cgpu::StorageAccess::eReadWrite);
 			parameters.u_exposure = input.exposure;
 
-			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_image = ctx.getStorageImageDescriptor(input.lightImage, cgpu::StorageAccess::eReadWrite, {.layers = {{layer, 1}}});
+				ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 

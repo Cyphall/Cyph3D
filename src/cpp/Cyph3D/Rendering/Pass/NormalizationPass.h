@@ -18,7 +18,7 @@ struct NormalizationPassOutput
 class NormalizationPass : public RenderPass<NormalizationPassInput, NormalizationPassOutput>
 {
 public:
-	explicit NormalizationPass(glm::uvec2 size);
+	explicit NormalizationPass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::ComputeShaderStatePtr _computeShaderState;

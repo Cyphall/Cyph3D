@@ -12,7 +12,7 @@ namespace c3d
 class PathTracingSceneRenderer : public SceneRenderer
 {
 public:
-	explicit PathTracingSceneRenderer(glm::uvec2 size);
+	explicit PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers);
 
 	void setSampleCountPerRender(uint32_t count);
 
@@ -29,7 +29,7 @@ private:
 
 	bool _accumulationOnlyMode = false;
 
-	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
+	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
 	void onResize() override;
 };
 }

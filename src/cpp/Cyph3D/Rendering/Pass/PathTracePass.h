@@ -9,8 +9,8 @@ class RenderRegistry;
 struct PathTracePassInput
 {
 	const RenderRegistry& registry;
-	glm::mat4 viewMatrix;
-	glm::mat4 projectionMatrix;
+	std::span<const glm::mat4> viewMatrices;
+	std::span<const glm::mat4> projectionMatrices;
 	uint32_t sampleCount;
 	bool sceneChanged;
 	bool cameraChanged;
@@ -25,7 +25,7 @@ struct PathTracePassOutput
 class PathTracePass : public RenderPass<PathTracePassInput, PathTracePassOutput>
 {
 public:
-	explicit PathTracePass(glm::uvec2 size);
+	explicit PathTracePass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::TLASPtr _tlas;

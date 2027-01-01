@@ -42,10 +42,6 @@ cbuffer Parameters
 	SamplerState::Handle u_materialSampler;
 	SamplerComparisonState::Handle u_directionalLightSampler;
 	SamplerComparisonState::Handle u_pointLightSampler;
-	float3 u_rayDirectionTL;
-	float3 u_rayDirectionTR;
-	float3 u_rayDirectionBL;
-	float3 u_rayDirectionBR;
 	float2 u_invExtentF;
 	uint32_t u_frameIndex;
 	uint32_t u_directionalLightCount;
@@ -54,7 +50,6 @@ cbuffer Parameters
 
 	float3x3 u_normalMatrix;
 	float4x4 u_mMatrix;
-	float4x4 u_mvpMatrix;
 	PositionVertexData* u_positionVertexList;
 	MaterialVertexData* u_materialVertexList;
 	Texture2D<float3>::Handle u_albedoImage;
@@ -68,11 +63,18 @@ cbuffer Parameters
 	float u_metalnessValue;
 	float u_displacementScale;
 	float u_emissiveScale;
+
+	float3 u_rayDirectionsTL[2];
+	float3 u_rayDirectionsTR[2];
+	float3 u_rayDirectionsBL[2];
+	float3 u_rayDirectionsBR[2];
+	float4x4 u_mvpMatrices[2];
 };
 
 struct VIn
 {
 	uint vertexIndex : SV_VulkanVertexID;
+	uint viewIndex : SV_ViewID;
 };
 
 struct V2F
@@ -101,7 +103,7 @@ V2F main(VIn input)
 	float3 bitangent = cross(normal, tangent) * materialVertex.tangent.w;
 
 	V2F output;
-	output.rasterPosition = mul(u_mvpMatrix, float4(positionVertex.pos, 1.0));
+	output.rasterPosition = mul(u_mvpMatrices[input.viewIndex], float4(positionVertex.pos, 1.0));
 	output.pos = mul(u_mMatrix, float4(positionVertex.pos, 1.0)).xyz;
 	output.texCoord = materialVertex.texCoord;
 	output.normal = normal;
@@ -409,7 +411,7 @@ float3 calculateLighting(float3 radiance, float3 lightDir, float3 viewDir, float
 
 // Based on the code at https://learnopengl.com/PBR/Lighting by Joey de Vries (https://twitter.com/JoeyDeVriez)
 [[shader("fragment")]]
-FOut main(V2F input)
+FOut main(V2F input, uint viewIndex : SV_ViewID)
 {
 	float3x3 worldToTangent = float3x3(
 		normalize(input.tangent), 
@@ -419,8 +421,8 @@ FOut main(V2F input)
 	float3x3 tangentToWorld = transpose(worldToTangent);
 
 	float2 screenUV = input.rasterPosition.xy * u_invExtentF;
-	float3 topRayDir = lerp(u_rayDirectionTL, u_rayDirectionTR, screenUV.x);
-	float3 bottomRayDir = lerp(u_rayDirectionBL, u_rayDirectionBR, screenUV.x);
+	float3 topRayDir = lerp(u_rayDirectionsTL[viewIndex], u_rayDirectionsTR[viewIndex], screenUV.x);
+	float3 bottomRayDir = lerp(u_rayDirectionsBL[viewIndex], u_rayDirectionsBR[viewIndex], screenUV.x);
 	float3 viewDir = -normalize(lerp(topRayDir, bottomRayDir, screenUV.y));
 
 	// ----------------- displacement -----------------

@@ -13,8 +13,8 @@ constexpr float BLOOM_RADIUS = 0.85f;
 constexpr float BLOOM_STRENGTH = 0.15f;
 }
 
-c3d::BloomPass::BloomPass(glm::uvec2 size):
-	RenderPass(size, "Bloom pass")
+c3d::BloomPass::BloomPass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Bloom pass")
 {
 	createPipelineStates();
 	createImages();
@@ -62,19 +62,23 @@ void c3d::BloomPass::downsample(cgpu::CommandRecorder& commandRecorder, uint32_t
 			struct
 			{
 				uint2 u_size;
-				Texture2D<>::Handle u_srcImage;
 				SamplerState::Handle u_sampler;
-				WTexture2D<>::Handle u_dstImage;
 				float2 u_srcPixelSize;
+
+				Texture2D<>::Handle u_srcImage;
+				WTexture2D<>::Handle u_dstImage;
 			} parameters{};
 
 			parameters.u_size = glm::uvec2{_workImages[dstLevel]->getDesc().extent};
-			parameters.u_srcImage = ctx.getSampledImageDescriptor(_workImages[srcLevel]);
 			parameters.u_sampler = _downsampleSampler->getDescriptor();
-			parameters.u_dstImage = ctx.getStorageImageDescriptor(_workImages[dstLevel], cgpu::StorageAccess::eWriteonly);
 			parameters.u_srcPixelSize = glm::vec2{1.0f} / glm::vec2{_workImages[srcLevel]->getDesc().extent};
 
-			ctx.dispatchThreads(_downsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_srcImage = ctx.getSampledImageDescriptor(_workImages[srcLevel], {.layers = {{layer, 1}}});
+				parameters.u_dstImage = ctx.getStorageImageDescriptor(_workImages[dstLevel], cgpu::StorageAccess::eWriteonly, {.layers = {{layer, 1}}});
+				ctx.dispatchThreads(_downsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 }
@@ -87,21 +91,25 @@ void c3d::BloomPass::upsample(cgpu::CommandRecorder& commandRecorder, uint32_t s
 			struct
 			{
 				uint2 u_size;
-				Texture2D<>::Handle u_srcImage;
 				SamplerState::Handle u_sampler;
-				RWTexture2D<>::Handle u_dstImage;
 				float2 u_srcPixelSize;
 				float u_weight;
+
+				Texture2D<>::Handle u_srcImage;
+				RWTexture2D<>::Handle u_dstImage;
 			} parameters{};
 
 			parameters.u_size = glm::uvec2{_workImages[dstLevel]->getDesc().extent};
-			parameters.u_srcImage = ctx.getSampledImageDescriptor(_workImages[srcLevel]);
 			parameters.u_sampler = _upsampleSampler->getDescriptor();
-			parameters.u_dstImage = ctx.getStorageImageDescriptor(_workImages[dstLevel], cgpu::StorageAccess::eReadWrite);
 			parameters.u_srcPixelSize = glm::vec2{1.0f} / glm::vec2{_workImages[srcLevel]->getDesc().extent};
 			parameters.u_weight = dstLevel == 0 ? BLOOM_STRENGTH : BLOOM_RADIUS;
 
-			ctx.dispatchThreads(_upsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_srcImage = ctx.getSampledImageDescriptor(_workImages[srcLevel], {.layers = {{layer, 1}}});
+				parameters.u_dstImage = ctx.getStorageImageDescriptor(_workImages[dstLevel], cgpu::StorageAccess::eReadWrite, {.layers = {{layer, 1}}});
+				ctx.dispatchThreads(_upsampleShaderState, {parameters.u_size.get(), 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 }
@@ -139,6 +147,7 @@ void c3d::BloomPass::createImages()
 				.usages =
 					vk::ImageUsageFlagBits2KHR::eSampled |
 					vk::ImageUsageFlagBits2KHR::eStorage,
+				.layers = _layers,
 			}
 		);
 	}

@@ -2,13 +2,15 @@
 
 cbuffer Parameters
 {
-	float4x4 u_mvpMatrix;
 	PositionVertexData* u_vertexList;
+
+	float4x4 u_mvpMatrices[2];
 };
 
 struct VIn
 {
 	uint vertexIndex : SV_VulkanVertexID;
+	uint viewIndex : SV_ViewID;
 };
 
 struct VOut
@@ -22,6 +24,6 @@ VOut main(VIn input)
 	PositionVertexData vertex = u_vertexList[input.vertexIndex];
 
 	VOut output;
-	output.rasterPosition = mul(u_mvpMatrix, float4(vertex.pos, 1.0));
+	output.rasterPosition = mul(u_mvpMatrices[input.viewIndex], float4(vertex.pos, 1.0));
 	return output;
 }

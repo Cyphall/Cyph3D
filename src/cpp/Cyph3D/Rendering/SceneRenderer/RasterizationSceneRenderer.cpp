@@ -2,26 +2,23 @@
 
 #include <Cyph3D/Asset/RuntimeAsset/CubemapAsset.h>
 
-c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size):
+c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size, uint32_t layers):
 	SceneRenderer("Rasterization SceneRenderer", size),
-	_shadowMapPass(size),
-	_zPrepass(size),
-	_lightingPass(size),
-	_exposurePass(size),
-	_bloomPass(size),
-	_toneMappingPass(size)
+	_shadowMapPass(size, layers),
+	_zPrepass(size, layers),
+	_lightingPass(size, layers),
+	_exposurePass(size, layers),
+	_bloomPass(size, layers),
+	_toneMappingPass(size, layers)
 {
 }
 
-void c3d::RasterizationSceneRenderer::submitDepthImage(const cgpu::ImagePtr& depthImage, uint32_t layerIndex)
+void c3d::RasterizationSceneRenderer::submitDepthImage(const cgpu::ImagePtr& depthImage)
 {
-	_resolvedDepthImage = {{
-		.depthImage = depthImage,
-		.layerIndex = layerIndex
-	}};
+	_resolvedDepthImage = depthImage;
 }
 
-cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Shadow map pass
 
@@ -37,8 +34,8 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 
 	ZPrepassInput zPrepassInput{
 		.registry = registry,
-		.viewMatrix = viewMatrix,
-		.projectionMatrix = projectionMatrix,
+		.viewMatrices = viewMatrices,
+		.projectionMatrices = projectionMatrices,
 	};
 
 	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
@@ -48,8 +45,8 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	LightingPassInput lightingPassInput{
 		.multisampledDepthImage = zPrepassOutput.multisampledDepthImage,
 		.registry = registry,
-		.viewMatrix = viewMatrix,
-		.projectionMatrix = projectionMatrix,
+		.viewMatrices = viewMatrices,
+		.projectionMatrices = projectionMatrices,
 		.directionalShadowMapInfos = shadowMapPassOutput.directionalShadowMapInfos,
 		.pointShadowMapInfos = shadowMapPassOutput.pointShadowMapInfos,
 		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance,

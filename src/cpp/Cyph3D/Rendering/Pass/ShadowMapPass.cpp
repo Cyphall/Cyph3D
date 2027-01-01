@@ -89,8 +89,8 @@ std::array<glm::mat4, 6> calcPointShadowMapView(const c3d::PointLight::RenderDat
 }
 }
 
-c3d::ShadowMapPass::ShadowMapPass(glm::uvec2 size):
-	RenderPass(size, "Shadow map pass")
+c3d::ShadowMapPass::ShadowMapPass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Shadow map pass")
 {
 	createPipelineStates();
 }

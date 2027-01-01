@@ -17,7 +17,7 @@ struct BloomPassOutput
 class BloomPass : public RenderPass<BloomPassInput, BloomPassOutput>
 {
 public:
-	explicit BloomPass(glm::uvec2 size);
+	explicit BloomPass(glm::uvec2 size, uint32_t layers);
 
 private:
 	// common

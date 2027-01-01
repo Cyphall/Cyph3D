@@ -25,9 +25,13 @@ cbuffer Parameters
 	GPUInstance* u_instanceBuffer;
 	SamplerState::Handle u_sampler;
 	SamplerState::Handle u_skyboxSampler;
-	RWTexture2D<float4>::Handle u_lightImage;
 	TextureCube<float3>::Handle u_skyboxImage;
 	float3x3 u_skyboxRotation;
+	uint32_t u_batchIndex;
+	uint32_t u_sampleCount;
+	bool u_resetAccumulation;
+
+	RWTexture2D<float4>::Handle u_lightImage;
 	float3 u_rayOriginTL;
 	float3 u_rayOriginTR;
 	float3 u_rayOriginBL;
@@ -36,9 +40,6 @@ cbuffer Parameters
 	float3 u_rayDirectionTR;
 	float3 u_rayDirectionBL;
 	float3 u_rayDirectionBR;
-	uint32_t u_batchIndex;
-	uint32_t u_sampleCount;
-	bool u_resetAccumulation;
 };
 
 static const uint MAX_DEPTH = 4;

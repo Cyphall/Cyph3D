@@ -9,20 +9,14 @@ class RenderRegistry;
 
 struct LightingPassInput
 {
-	struct ResolvedDepthImage
-	{
-		cgpu::ImagePtr depthImage;
-		uint32_t layerIndex;
-	};
-
 	const cgpu::ImagePtr& multisampledDepthImage;
 	const RenderRegistry& registry;
-	glm::mat4 viewMatrix;
-	glm::mat4 projectionMatrix;
+	std::span<const glm::mat4> viewMatrices;
+	std::span<const glm::mat4> projectionMatrices;
 	const std::vector<std::optional<DirectionalShadowMapInfo>>& directionalShadowMapInfos;
 	const std::vector<std::optional<PointShadowMapInfo>>& pointShadowMapInfos;
 	float pointLightMaxDistance;
-	const std::optional<ResolvedDepthImage>& resolvedDepthImage;
+	const std::optional<cgpu::ImagePtr>& resolvedDepthImage;
 };
 
 struct LightingPassOutput
@@ -33,7 +27,7 @@ struct LightingPassOutput
 class LightingPass : public RenderPass<LightingPassInput, LightingPassOutput>
 {
 public:
-	explicit LightingPass(glm::uvec2 size);
+	explicit LightingPass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::ImagePtr _multisampledLightImage;

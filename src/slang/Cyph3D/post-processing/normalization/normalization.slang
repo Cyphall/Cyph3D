@@ -2,10 +2,11 @@
 
 cbuffer Parameters
 {
-	Texture2D<float3>::Handle u_srcImage;
-	WTexture2D<>::Handle u_dstImage;
 	uint32_t u_accumulatedSamples;
 	uint2 u_size;
+
+	Texture2D<float3>::Handle u_srcImage;
+	WTexture2D<>::Handle u_dstImage;
 };
 
 [[shader("compute")]]

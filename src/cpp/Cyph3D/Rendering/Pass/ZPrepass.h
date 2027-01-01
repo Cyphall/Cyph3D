@@ -9,8 +9,8 @@ class RenderRegistry;
 struct ZPrepassInput
 {
 	const RenderRegistry& registry;
-	glm::mat4 viewMatrix;
-	glm::mat4 projectionMatrix;
+	std::span<const glm::mat4> viewMatrices;
+	std::span<const glm::mat4> projectionMatrices;
 };
 
 struct ZPrepassOutput
@@ -21,7 +21,7 @@ struct ZPrepassOutput
 class ZPrepass : public RenderPass<ZPrepassInput, ZPrepassOutput>
 {
 public:
-	explicit ZPrepass(glm::uvec2 size);
+	explicit ZPrepass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::ImagePtr _multisampledDepthImage;

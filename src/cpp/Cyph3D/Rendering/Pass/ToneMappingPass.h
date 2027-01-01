@@ -19,7 +19,7 @@ struct ToneMappingPassOutput
 class ToneMappingPass : public RenderPass<ToneMappingPassInput, ToneMappingPassOutput>
 {
 public:
-	explicit ToneMappingPass(glm::uvec2 size);
+	explicit ToneMappingPass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::ComputeShaderStatePtr _computeShaderState;

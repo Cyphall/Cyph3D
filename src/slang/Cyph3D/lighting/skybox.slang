@@ -1,13 +1,14 @@
 cbuffer Parameters
 {
 	float3x3 u_skyboxRotation;
-	float3 u_rayDirectionTL;
-	float3 u_rayDirectionTR;
-	float3 u_rayDirectionBL;
-	float3 u_rayDirectionBR;
 	float2 u_invExtentF;
 	TextureCube<>::Handle u_image;
 	SamplerState::Handle u_sampler;
+
+	float3 u_rayDirectionsTL[2];
+	float3 u_rayDirectionsTR[2];
+	float3 u_rayDirectionsBL[2];
+	float3 u_rayDirectionsBR[2];
 };
 
 struct VIn
@@ -37,11 +38,11 @@ V2F main(VIn input)
 }
 
 [[shader("fragment")]]
-FOut main(V2F input)
+FOut main(V2F input, uint viewIndex : SV_ViewID)
 {
 	float2 screenUV = input.rasterPosition.xy * u_invExtentF;
-	float3 topRayDir = lerp(u_rayDirectionTL, u_rayDirectionTR, screenUV.x);
-	float3 bottomRayDir = lerp(u_rayDirectionBL, u_rayDirectionBR, screenUV.x);
+	float3 topRayDir = lerp(u_rayDirectionsTL[viewIndex], u_rayDirectionsTR[viewIndex], screenUV.x);
+	float3 bottomRayDir = lerp(u_rayDirectionsBL[viewIndex], u_rayDirectionsBR[viewIndex], screenUV.x);
 	float3 dir = normalize(lerp(topRayDir, bottomRayDir, screenUV.y));
 	dir.z *= -1.0;
 	dir = mul(u_skyboxRotation, dir);

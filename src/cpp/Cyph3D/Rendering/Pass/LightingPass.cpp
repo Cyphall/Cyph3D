@@ -56,8 +56,8 @@ void uvToDir(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invP
 }
 }
 
-c3d::LightingPass::LightingPass(glm::uvec2 size):
-	RenderPass(size, "Lighting pass")
+c3d::LightingPass::LightingPass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Lighting pass")
 {
 	createImage();
 	createSamplers();
@@ -70,12 +70,12 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 	if (input.resolvedDepthImage)
 	{
 		resolve = {{
-			.image = input.resolvedDepthImage->depthImage,
-			.first_layer = input.resolvedDepthImage->layerIndex,
+			.image = *input.resolvedDepthImage,
 		}};
 	}
 
 	commandRecorder.graphicsPass({
+		.layer_mode = cgpu::CommandRecorder::GraphicsPassParams::MultiviewMask{(1u << _layers) - 1},
 		.color_attachments = {
 			{
 				.image = _multisampledLightImage,
@@ -94,8 +94,13 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 			.resolve = resolve,
 		}},
 		.callback = [&](cgpu::GraphicsPassContext& ctx) {
-			auto invViewMatrix = glm::affineInverse(input.viewMatrix);
-			auto invProjectionMatrix = glm::inverse(input.projectionMatrix);
+			std::array<glm::mat4, 2> invViewMatrices;
+			std::array<glm::mat4, 2> invProjectionMatrices;
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				invViewMatrices[layer] = glm::affineInverse(input.viewMatrices[layer]);
+				invProjectionMatrices[layer] = glm::inverse(input.projectionMatrices[layer]);
+			}
 
 			{
 				std::optional<cgpu::BufferPtr> directionalLightBuffer;
@@ -178,10 +183,6 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 					SamplerState::Handle u_materialSampler;
 					SamplerComparisonState::Handle u_directionalLightSampler;
 					SamplerComparisonState::Handle u_pointLightSampler;
-					float3 u_rayDirectionTL;
-					float3 u_rayDirectionTR;
-					float3 u_rayDirectionBL;
-					float3 u_rayDirectionBR;
 					float2 u_invExtentF;
 					uint32_t u_frameIndex;
 					uint32_t u_directionalLightCount;
@@ -190,7 +191,6 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 
 					float3x3 u_normalMatrix;
 					float4x4 u_mMatrix;
-					float4x4 u_mvpMatrix;
 					PositionVertexData* u_positionVertexList;
 					MaterialVertexData* u_materialVertexList;
 					Texture2D<float3>::Handle u_albedoImage;
@@ -204,6 +204,12 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 					float u_metalnessValue;
 					float u_displacementScale;
 					float u_emissiveScale;
+
+					float3 u_rayDirectionsTL[2];
+					float3 u_rayDirectionsTR[2];
+					float3 u_rayDirectionsBL[2];
+					float3 u_rayDirectionsBR[2];
+					float4x4 u_mvpMatrices[2];
 				} parameters{};
 
 				parameters.u_directionalLightList =
@@ -217,17 +223,22 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				parameters.u_materialSampler = Engine::getAssetManager().getTextureSampler()->getDescriptor();
 				parameters.u_directionalLightSampler = _directionalLightSampler->getDescriptor();
 				parameters.u_pointLightSampler = _pointLightSampler->getDescriptor();
-				uvToDir({0, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionTL);
-				uvToDir({1, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionTR);
-				uvToDir({0, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionBL);
-				uvToDir({1, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionBR);
 				parameters.u_invExtentF = 1.0f / glm::vec2{_size};
 				parameters.u_frameIndex = _frameIndex;
 				parameters.u_directionalLightCount = static_cast<uint32_t>(input.registry.getDirectionalLightRenderRequests().size());
 				parameters.u_pointLightCount = static_cast<uint32_t>(input.registry.getPointLightRenderRequests().size());
 				parameters.u_pointLightMaxDistance = input.pointLightMaxDistance;
 
-				glm::mat4 vpMatrix = input.projectionMatrix * input.viewMatrix;
+				std::array<glm::mat4, 2> vpMatrices;
+				for (uint32_t layer = 0; layer < _layers; layer++)
+				{
+					vpMatrices[layer] = input.projectionMatrices[layer] * input.viewMatrices[layer];
+					uvToDir({0, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsTL[layer]);
+					uvToDir({1, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsTR[layer]);
+					uvToDir({0, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsBL[layer]);
+					uvToDir({1, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsBR[layer]);
+				}
+
 				for (const ModelRenderer::RenderData& model : input.registry.getModelRenderRequests())
 				{
 					ctx.bindIndexBuffer(model.mesh.getIndexBuffer(), model.mesh.getIndexType());
@@ -241,7 +252,6 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 
 					parameters.u_normalMatrix = glm::inverseTranspose(glm::mat3(model.transform.getLocalToWorldMatrix()));
 					parameters.u_mMatrix = model.transform.getLocalToWorldMatrix();
-					parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
 					parameters.u_positionVertexList = ctx.getBufferDevicePtr<PositionVertexData>(
 						model.mesh.getPositionVertexBuffer(),
 						cgpu::GraphicsStage::eVertex,
@@ -264,6 +274,10 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 					parameters.u_displacementScale = model.material.getDisplacementScale();
 					parameters.u_emissiveScale = model.material.getEmissiveScale();
 
+					for (uint32_t layer = 0; layer < _layers; layer++)
+					{
+						parameters.u_mvpMatrices[layer] = vpMatrices[layer] * model.transform.getLocalToWorldMatrix();
+					}
 					ctx.drawIndexed(model.mesh.getIndexCount(), 1, 0, 0, 0, parameters);
 				}
 			}
@@ -281,20 +295,17 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				struct
 				{
 					float3x3 u_skyboxRotation;
-					float3 u_rayDirectionTL;
-					float3 u_rayDirectionTR;
-					float3 u_rayDirectionBL;
-					float3 u_rayDirectionBR;
 					float2 u_invExtentF;
 					TextureCube<>::Handle u_image;
 					SamplerState::Handle u_sampler;
+
+					float3 u_rayDirectionsTL[2];
+					float3 u_rayDirectionsTR[2];
+					float3 u_rayDirectionsBL[2];
+					float3 u_rayDirectionsBR[2];
 				} parameters{};
 
 				parameters.u_skyboxRotation = glm::mat3{glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3{0, 1, 0})};
-				uvToDir({0, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionTL);
-				uvToDir({1, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionTR);
-				uvToDir({0, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionBL);
-				uvToDir({1, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayDirectionBR);
 				parameters.u_invExtentF = 1.0f / glm::vec2{_size};
 				parameters.u_image = ctx.getSampledImageDescriptor(
 					Engine::getScene().getSkybox()->getCubemap()->getImage(),
@@ -303,6 +314,13 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				);
 				parameters.u_sampler = Engine::getAssetManager().getCubemapSampler()->getDescriptor();
 
+				for (uint32_t layer = 0; layer < _layers; layer++)
+				{
+					uvToDir({0, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsTL[layer]);
+					uvToDir({1, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsTR[layer]);
+					uvToDir({0, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsBL[layer]);
+					uvToDir({1, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayDirectionsBR[layer]);
+				}
 				ctx.draw(3, 1, 0, 0, parameters);
 			}
 		},
@@ -360,6 +378,7 @@ void c3d::LightingPass::createPipelineStates()
 		Engine::getDeviceSession(),
 		{
 			.vertex_shader = {.source = "Cyph3D/lighting/object.slang"},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
@@ -371,6 +390,7 @@ void c3d::LightingPass::createPipelineStates()
 				.test_pass_condition = vk::CompareOp::eLessOrEqual,
 				.write_enabled = false,
 			}},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
@@ -378,6 +398,7 @@ void c3d::LightingPass::createPipelineStates()
 		Engine::getDeviceSession(),
 		{
 			.vertex_shader = {.source = "Cyph3D/lighting/skybox.slang"},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
@@ -389,6 +410,7 @@ void c3d::LightingPass::createPipelineStates()
 				.test_pass_condition = vk::CompareOp::eLessOrEqual,
 				.write_enabled = false,
 			}},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
@@ -418,6 +440,7 @@ void c3d::LightingPass::createImage()
 			.extent = {_size, 1},
 			.usages =
 				vk::ImageUsageFlagBits2KHR::eColorAttachment,
+			.layers = _layers,
 			.samples = vk::SampleCountFlagBits::e4,
 		}
 	);
@@ -432,6 +455,7 @@ void c3d::LightingPass::createImage()
 				vk::ImageUsageFlagBits2KHR::eColorAttachment |
 				vk::ImageUsageFlagBits2KHR::eSampled |
 				vk::ImageUsageFlagBits2KHR::eStorage,
+			.layers = _layers,
 		}
 	);
 }

@@ -7,8 +7,8 @@
 #include <CyphGPU/ComputePassContext.hpp>
 #include <CyphGPU/ComputeShaderState.hpp>
 
-c3d::NormalizationPass::NormalizationPass(glm::uvec2 size):
-	RenderPass(size, "Normalization pass")
+c3d::NormalizationPass::NormalizationPass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Normalization pass")
 {
 	createPipelineState();
 	createImage();
@@ -21,18 +21,22 @@ c3d::NormalizationPassOutput c3d::NormalizationPass::onRender(cgpu::CommandRecor
 			using namespace cgpu::shader_types;
 			struct
 			{
-				Texture2D<float3>::Handle u_srcImage;
-				WTexture2D<>::Handle u_dstImage;
 				uint32_t u_accumulatedSamples;
 				uint2 u_size;
+
+				Texture2D<float3>::Handle u_srcImage;
+				WTexture2D<>::Handle u_dstImage;
 			} parameters{};
 
-			parameters.u_srcImage = ctx.getSampledImageDescriptor(input.lightImage);
-			parameters.u_dstImage = ctx.getStorageImageDescriptor(_outputImage, cgpu::StorageAccess::eWriteonly);
 			parameters.u_accumulatedSamples = input.accumulatedSamples;
 			parameters.u_size = _size;
 
-			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_srcImage = ctx.getSampledImageDescriptor(input.lightImage, {.layers = {{layer, 1}}});
+				parameters.u_dstImage = ctx.getStorageImageDescriptor(_outputImage, cgpu::StorageAccess::eWriteonly, {.layers = {{layer, 1}}});
+				ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 
@@ -67,6 +71,7 @@ void c3d::NormalizationPass::createImage()
 			.usages =
 				vk::ImageUsageFlagBits2KHR::eStorage |
 				vk::ImageUsageFlagBits2KHR::eSampled,
+			.layers = _layers,
 		}
 	);
 }

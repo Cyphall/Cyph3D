@@ -1,8 +1,9 @@
 cbuffer Parameters
 {
 	uint2 u_size;
-	RWTexture2D<>::Handle u_image;
 	float u_exposure;
+
+	RWTexture2D<>::Handle u_image;
 };
 
 [[shader("compute")]]

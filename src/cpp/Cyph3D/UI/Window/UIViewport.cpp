@@ -81,10 +81,10 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				switch (_sceneRendererType)
 				{
 				case RendererType::Rasterization:
-					_sceneRenderer = std::make_unique<RasterizationSceneRenderer>(viewportSize);
+					_sceneRenderer = std::make_unique<RasterizationSceneRenderer>(viewportSize, 1);
 					break;
 				case RendererType::PathTracing:
-					_sceneRenderer = std::make_unique<PathTracingSceneRenderer>(viewportSize);
+					_sceneRenderer = std::make_unique<PathTracingSceneRenderer>(viewportSize, 1);
 					break;
 				}
 			}
@@ -133,7 +133,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				else
 				{
 					auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
-					_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera.getView(), _camera.getProjection(), _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged);
+					_lastViewportImage = _sceneRenderer->render(commandRecorder, {{_camera.getView()}}, {{_camera.getProjection()}}, _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged);
 					commandRecorder.submit();
 				}
 

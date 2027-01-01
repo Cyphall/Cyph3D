@@ -16,6 +16,7 @@
 #include <CyphVR/Layer/ProjectionLayer.hpp>
 #include <CyphVR/ReferenceSpace.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <ranges>
 #include <spdlog/spdlog.h>
 
 namespace
@@ -54,7 +55,7 @@ c3d::VRContext::VRContext()
 	pickSwapchainDepthFormat();
 	createProjectionLayer();
 
-	_renderer.emplace(_projectionLayer->getDesc().extent);
+	_renderer.emplace(_projectionLayer->getDesc().extent, 2);
 
 	_computeShader = cgpu::ComputeShaderState::create(
 		Engine::getDeviceSession(),
@@ -154,34 +155,39 @@ bool c3d::VRContext::onUpdate(cgpu::CommandContext& cmdCtx, Camera& camera, cons
 				{
 					auto cmdRec = cmdCtx.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 
-					for (uint32_t layer = 0; layer < 2; layer++)
+					_renderer->submitDepthImage(depthImage);
+
+					std::array<glm::mat4, 2> viewMatrices;
+					std::array<glm::mat4, 2> projectionMatrices;
+					for (auto [i, view] : std::views::enumerate(viewLocation.views))
 					{
-						_renderer->submitDepthImage(depthImage, layer);
-
-						const auto& view = viewLocation.views[layer];
-						auto viewMatrix = xrPoseToViewMatrix(view.pose);
-						auto projectionMatrix = xrFovToProjectionMatrix(view.fov);
-
-						auto renderedImage = _renderer->render(cmdRec, viewMatrix * camera.getView(), projectionMatrix, camera.getExposure(), registry, sceneChanged, cameraChanged);
-
-						cmdRec.computePass({
-							.callback = [&](cgpu::ComputePassContext& ctx) {
-								using namespace cgpu::shader_types;
-								struct
-								{
-									uint2 u_extent;
-									Texture2D<>::Handle u_src;
-									WTexture2D<>::Handle u_dst;
-								} parameters{};
-
-								parameters.u_extent = _projectionLayer->getDesc().extent;
-								parameters.u_src = ctx.getSampledImageDescriptor(renderedImage);
-								parameters.u_dst = ctx.getStorageImageDescriptor(colorImage, cgpu::StorageAccess::eWriteonly, {.format = vk::Format::eR8G8B8A8Unorm, .layers = {{layer, 1}}});
-
-								ctx.dispatchThreads(_computeShader, {_projectionLayer->getDesc().extent, 1}, {16, 16, 1}, parameters);
-							},
-						});
+						viewMatrices[i] = xrPoseToViewMatrix(view.pose) * camera.getView();
+						projectionMatrices[i] = xrFovToProjectionMatrix(view.fov);
 					}
+
+					auto renderedImage = _renderer->render(cmdRec, viewMatrices, projectionMatrices, camera.getExposure(), registry, sceneChanged, cameraChanged);
+
+					cmdRec.computePass({
+						.callback = [&](cgpu::ComputePassContext& ctx) {
+							using namespace cgpu::shader_types;
+							struct
+							{
+								uint2 u_extent;
+
+								Texture2D<>::Handle u_src;
+								WTexture2D<>::Handle u_dst;
+							} parameters{};
+
+							parameters.u_extent = _projectionLayer->getDesc().extent;
+
+							for (uint32_t layer = 0; layer < 2; layer++)
+							{
+								parameters.u_src = ctx.getSampledImageDescriptor(renderedImage, {.layers = {{layer, 1}}});
+								parameters.u_dst = ctx.getStorageImageDescriptor(colorImage, cgpu::StorageAccess::eWriteonly, {.format = vk::Format::eR8G8B8A8Unorm, .layers = {{layer, 1}}});
+								ctx.dispatchThreads(_computeShader, {_projectionLayer->getDesc().extent, 1}, {16, 16, 1}, parameters);
+							}
+						},
+					});
 
 					cmdRec.submit();
 				}

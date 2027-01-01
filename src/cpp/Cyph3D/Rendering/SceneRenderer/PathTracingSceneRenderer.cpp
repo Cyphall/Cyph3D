@@ -4,13 +4,13 @@
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
 
-c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size):
+c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers):
 	SceneRenderer("Path tracing SceneRenderer", size),
-	_pathTracePass(size),
-	_normalizationPass(size),
-	_exposurePass(size),
-	_bloomPass(size),
-	_toneMappingPass(size)
+	_pathTracePass(size, layers),
+	_normalizationPass(size, layers),
+	_exposurePass(size, layers),
+	_bloomPass(size, layers),
+	_toneMappingPass(size, layers)
 {
 }
 
@@ -24,14 +24,14 @@ void c3d::PathTracingSceneRenderer::setAccumulationOnlyMode(bool enabled)
 	_accumulationOnlyMode = enabled;
 }
 
-cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, std::span<const glm::mat4> viewMatrices, std::span<const glm::mat4> projectionMatrices, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Path trace pass
 
 	PathTracePassInput pathTracePassInput{
 		.registry = registry,
-		.viewMatrix = viewMatrix,
-		.projectionMatrix = projectionMatrix,
+		.viewMatrices = viewMatrices,
+		.projectionMatrices = projectionMatrices,
 		.sampleCount = _sampleCount,
 		.sceneChanged = sceneChanged,
 		.cameraChanged = cameraChanged

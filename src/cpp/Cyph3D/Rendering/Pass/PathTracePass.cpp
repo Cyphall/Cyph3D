@@ -54,8 +54,8 @@ void uvToRay(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invP
 }
 }
 
-c3d::PathTracePass::PathTracePass(glm::uvec2 size):
-	RenderPass(size, "Path trace pass")
+c3d::PathTracePass::PathTracePass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Path trace pass")
 {
 	createPipelineState();
 	createImages();
@@ -75,8 +75,13 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 
 	commandRecorder.computePass({
 		.callback = [&](cgpu::ComputePassContext& ctx) {
-			auto invViewMatrix = glm::affineInverse(input.viewMatrix);
-			auto invProjectionMatrix = glm::inverse(input.projectionMatrix);
+			std::array<glm::mat4, 2> invViewMatrices;
+			std::array<glm::mat4, 2> invProjectionMatrices;
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				invViewMatrices[layer] = glm::affineInverse(input.viewMatrices[layer]);
+				invProjectionMatrices[layer] = glm::inverse(input.projectionMatrices[layer]);
+			}
 
 			std::optional<cgpu::BufferPtr> instanceBuffer;
 			if (!input.registry.getModelRenderRequests().empty())
@@ -128,9 +133,13 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				GPUInstance* u_instanceBuffer;
 				SamplerState::Handle u_sampler;
 				SamplerState::Handle u_skyboxSampler;
-				RWTexture2D<float4>::Handle u_lightImage;
 				TextureCube<float3>::Handle u_skyboxImage;
 				float3x3 u_skyboxRotation;
+				uint32_t u_batchIndex;
+				uint32_t u_sampleCount;
+				bool u_resetAccumulation;
+
+				RWTexture2D<float4>::Handle u_lightImage;
 				float3 u_rayOriginTL;
 				float3 u_rayOriginTR;
 				float3 u_rayOriginBL;
@@ -139,9 +148,6 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				float3 u_rayDirectionTR;
 				float3 u_rayDirectionBL;
 				float3 u_rayDirectionBR;
-				uint32_t u_batchIndex;
-				uint32_t u_sampleCount;
-				bool u_resetAccumulation;
 			} parameters{};
 
 			SkyboxAsset* skybox = Engine::getScene().getSkybox();
@@ -151,21 +157,24 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 			parameters.u_instanceBuffer = instanceBuffer ? ctx.getBufferDevicePtr<GPUInstance>(*instanceBuffer, cgpu::StorageAccess::eReadonly) : nullptr;
 			parameters.u_sampler = Engine::getAssetManager().getTextureSampler()->getDescriptor();
 			parameters.u_skyboxSampler = Engine::getAssetManager().getCubemapSampler()->getDescriptor();
-			parameters.u_lightImage = ctx.getStorageImageDescriptor(_lightImage, cgpu::StorageAccess::eReadWrite);
 			if (skybox && skybox->isLoaded())
 			{
 				parameters.u_skyboxImage = ctx.getSampledImageDescriptor(skybox->getCubemap()->getImage(), {.type = vk::ImageViewType::eCube});
 				parameters.u_skyboxRotation = glm::mat3{glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3{0, 1, 0})};
 			}
-			uvToRay({0, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginTL, parameters.u_rayDirectionTL);
-			uvToRay({1, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginTR, parameters.u_rayDirectionTR);
-			uvToRay({0, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginBL, parameters.u_rayDirectionBL);
-			uvToRay({1, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginBR, parameters.u_rayDirectionBR);
 			parameters.u_batchIndex = _batchIndex;
 			parameters.u_sampleCount = input.sampleCount;
 			parameters.u_resetAccumulation = _accumulatedSamples == 0;
 
-			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				parameters.u_lightImage = ctx.getStorageImageDescriptor(_lightImage, cgpu::StorageAccess::eReadWrite, {.layers = {{layer, 1}}});
+				uvToRay({0, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayOriginTL, parameters.u_rayDirectionTL);
+				uvToRay({1, 0}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayOriginTR, parameters.u_rayDirectionTR);
+				uvToRay({0, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayOriginBL, parameters.u_rayDirectionBL);
+				uvToRay({1, 1}, invViewMatrices[layer], invProjectionMatrices[layer], parameters.u_rayOriginBR, parameters.u_rayDirectionBR);
+				ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
+			}
 		},
 	});
 
@@ -288,6 +297,7 @@ void c3d::PathTracePass::createImages()
 			.usages =
 				vk::ImageUsageFlagBits2KHR::eStorage |
 				vk::ImageUsageFlagBits2KHR::eSampled,
+			.layers = _layers,
 		}
 	);
 }

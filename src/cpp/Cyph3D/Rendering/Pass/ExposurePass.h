@@ -18,7 +18,7 @@ struct ExposurePassOutput
 class ExposurePass : public RenderPass<ExposurePassInput, ExposurePassOutput>
 {
 public:
-	explicit ExposurePass(glm::uvec2 size);
+	explicit ExposurePass(glm::uvec2 size, uint32_t layers);
 
 private:
 	cgpu::ComputeShaderStatePtr _computeShaderState;

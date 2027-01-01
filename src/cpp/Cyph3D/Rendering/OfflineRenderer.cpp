@@ -8,22 +8,25 @@
 c3d::OfflineRenderer::OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry):
 	_camera{&camera},
 	_registry{&registry},
-	_pathTracePass{size},
-	_normalizationPass{size},
-	_exposurePass{size},
-	_bloomPass{size},
-	_toneMappingPass{size}
+	_pathTracePass{size, 1},
+	_normalizationPass{size, 1},
+	_exposurePass{size, 1},
+	_bloomPass{size, 1},
+	_toneMappingPass{size, 1}
 {
 }
 
 void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t rayCount)
 {
+	auto viewMatrix = _camera->getView();
+	auto projectionMatrix = _camera->getProjection();
+
 	// Path trace pass
 
 	PathTracePassInput pathTracePassInput{
 		.registry = *_registry,
-		.viewMatrix = _camera->getView(),
-		.projectionMatrix = _camera->getProjection(),
+		.viewMatrices = {&viewMatrix, 1},
+		.projectionMatrices = {&projectionMatrix, 1},
 		.sampleCount = rayCount,
 		.sceneChanged = _firstTrace,
 		.cameraChanged = _firstTrace

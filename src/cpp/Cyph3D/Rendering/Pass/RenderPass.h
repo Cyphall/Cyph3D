@@ -9,8 +9,9 @@ template<typename TInput, typename TOutput>
 class RenderPass
 {
 public:
-	RenderPass(glm::uvec2 size, const char* name):
+	RenderPass(glm::uvec2 size, uint32_t layers, const char* name):
 		_size(size),
+		_layers(layers),
 		_name(name)
 	{
 	}
@@ -31,6 +32,7 @@ public:
 
 protected:
 	glm::uvec2 _size;
+	uint32_t _layers;
 
 	virtual TOutput onRender(cgpu::CommandRecorder& commandRecorder, TInput& input) = 0;
 	virtual void onResize() {};

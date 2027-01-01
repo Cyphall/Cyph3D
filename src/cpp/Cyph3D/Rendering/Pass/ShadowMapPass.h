@@ -36,7 +36,7 @@ struct ShadowMapPassOutput
 class ShadowMapPass : public RenderPass<ShadowMapPassInput, ShadowMapPassOutput>
 {
 public:
-	explicit ShadowMapPass(glm::uvec2 size);
+	explicit ShadowMapPass(glm::uvec2 size, uint32_t layers);
 
 private:
 	ShadowMapManager _shadowMapManager;

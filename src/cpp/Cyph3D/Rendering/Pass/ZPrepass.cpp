@@ -14,8 +14,8 @@
 #include <CyphGPU/PreRasterizationShaderState.hpp>
 #include <CyphGPU/VertexInputState.hpp>
 
-c3d::ZPrepass::ZPrepass(glm::uvec2 size):
-	RenderPass(size, "Z prepass")
+c3d::ZPrepass::ZPrepass(glm::uvec2 size, uint32_t layers):
+	RenderPass(size, layers, "Z prepass")
 {
 	createImage();
 	createPipelineStates();
@@ -24,6 +24,7 @@ c3d::ZPrepass::ZPrepass(glm::uvec2 size):
 c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecorder, ZPrepassInput& input)
 {
 	commandRecorder.graphicsPass({
+		.layer_mode = cgpu::CommandRecorder::GraphicsPassParams::MultiviewMask{(1u << _layers) - 1},
 		.depth_stencil_attachment = {{
 			.image = _multisampledDepthImage,
 			.load_op = vk::AttachmentLoadOp::eClear,
@@ -38,7 +39,12 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 				_fragmentOutputState
 			);
 
-			glm::mat4 vpMatrix = input.projectionMatrix * input.viewMatrix;
+			std::array<glm::mat4, 2> vpMatrices;
+			for (uint32_t layer = 0; layer < _layers; layer++)
+			{
+				vpMatrices[layer] = input.projectionMatrices[layer] * input.viewMatrices[layer];
+			}
+
 			for (const ModelRenderer::RenderData& model : input.registry.getModelRenderRequests())
 			{
 				ctx.bindIndexBuffer(model.mesh.getIndexBuffer(), model.mesh.getIndexType());
@@ -46,17 +52,21 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 				using namespace cgpu::shader_types;
 				struct
 				{
-					float4x4 u_mvpMatrix;
 					PositionVertexData* u_vertexList;
+
+					float4x4 u_mvpMatrices[2];
 				} parameters{};
 
-				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
 				parameters.u_vertexList = ctx.getBufferDevicePtr<PositionVertexData>(
 					model.mesh.getPositionVertexBuffer(),
 					cgpu::GraphicsStage::eVertex,
 					cgpu::StorageAccess::eReadonly
 				);
 
+				for (uint32_t layer = 0; layer < _layers; layer++)
+				{
+					parameters.u_mvpMatrices[layer] = vpMatrices[layer] * model.transform.getLocalToWorldMatrix();
+				}
 				ctx.drawIndexed(model.mesh.getIndexCount(), 1, 0, 0, 0, parameters);
 			}
 		},
@@ -81,6 +91,7 @@ void c3d::ZPrepass::createImage()
 			.format = SceneRenderer::DEPTH_FORMAT,
 			.extent = {_size, 1},
 			.usages = vk::ImageUsageFlagBits2KHR::eDepthStencilAttachment,
+			.layers = _layers,
 			.samples = vk::SampleCountFlagBits::e4,
 		}
 	);
@@ -97,6 +108,7 @@ void c3d::ZPrepass::createPipelineStates()
 		Engine::getDeviceSession(),
 		{
 			.vertex_shader = {.source = "Cyph3D/z-prepass/z-prepass.slang"},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
@@ -107,6 +119,7 @@ void c3d::ZPrepass::createPipelineStates()
 				.test_pass_condition = vk::CompareOp::eLess,
 				.write_enabled = true,
 			}},
+			.view_mask = (1u << _layers) - 1,
 		}
 	);
 
