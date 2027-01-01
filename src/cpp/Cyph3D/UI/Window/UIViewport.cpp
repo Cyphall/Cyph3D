@@ -411,6 +411,7 @@ void c3d::UIViewport::shutdown()
 	_sceneRenderer = {};
 	_objectPicker = {};
 	_viewportImage = {};
+	_vrContext = {};
 }
 
 bool c3d::UIViewport::isVREnabled()
