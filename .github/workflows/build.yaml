@@ -85,6 +85,7 @@ jobs:
           sudo apt install xorg-dev
           sudo apt install libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
           sudo apt install libdbus-1-dev
+          sudo apt install autoconf autoconf-archive automake libtool
 
       - name: Create vcpkg binary cache directory
         run: mkdir ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
@@ -118,6 +119,7 @@ jobs:
           sudo apt install xorg-dev
           sudo apt install libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
           sudo apt install libdbus-1-dev
+          sudo apt install autoconf autoconf-archive automake libtool
 
       - name: Create vcpkg binary cache directory
         run: mkdir ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
