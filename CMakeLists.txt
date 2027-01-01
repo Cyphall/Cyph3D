@@ -18,6 +18,8 @@ endif ()
 
 # ---- Dependency: Cyphall/CyphGPU ----
 find_package(CyphGPU CONFIG REQUIRED)
+# ---- Dependency: Cyphall/CyphVR ----
+find_package(CyphVR CONFIG REQUIRED)
 # ---- Dependency: ispc/ispc ----
 find_program(ISPC_EXECUTABLE ispc REQUIRED)
 # ---- Dependency: nothings/stb ----
@@ -124,6 +126,7 @@ target_sources(Cyph3D PRIVATE
 	"src/cpp/Cyph3D/UI/Window/UIViewport.cpp"
 	"src/cpp/Cyph3D/Window.cpp"
 	"src/cpp/Cyph3D/Rendering/OfflineRenderer.cpp"
+	"src/cpp/Cyph3D/VrContext.cpp"
 )
 
 target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
@@ -196,6 +199,7 @@ target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
 	"src/cpp/Cyph3D/UI/Window/UIViewport.h"
 	"src/cpp/Cyph3D/Window.h"
 	"src/cpp/Cyph3D/Rendering/OfflineRenderer.h"
+	"src/cpp/Cyph3D/VrContext.h"
 )
 
 cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
@@ -212,6 +216,7 @@ cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
 	"src/slang/Cyph3D/shadow mapping/directional light.slang"
 	"src/slang/Cyph3D/shadow mapping/point light.slang"
 	"src/slang/Cyph3D/z-prepass/z-prepass.slang"
+	"src/slang/Cyph3D/generic/2d copy.slang"
 )
 
 target_resources(Cyph3D resources "resources"
@@ -244,6 +249,8 @@ install(DIRECTORY "${PROJECT_SOURCE_DIR}/assets"
 
 # ---- Dependency: Cyphall/CyphGPU ----
 target_link_libraries(Cyph3D PRIVATE CyphGPU::CyphGPU)
+# ---- Dependency: Cyphall/CyphVR ----
+target_link_libraries(Cyph3D PRIVATE CyphVR::CyphVR)
 # ---- Dependency: ispc/ispc ----
 set(CMAKE_ISPC_COMPILER "${ISPC_EXECUTABLE}")
 # ---- Dependency: nothings/stb ----

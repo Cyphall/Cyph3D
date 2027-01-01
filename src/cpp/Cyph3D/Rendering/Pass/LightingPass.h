@@ -9,6 +9,12 @@ class RenderRegistry;
 
 struct LightingPassInput
 {
+	struct ResolvedDepthImage
+	{
+		cgpu::ImagePtr depthImage;
+		uint32_t layerIndex;
+	};
+
 	const cgpu::ImagePtr& multisampledDepthImage;
 	const RenderRegistry& registry;
 	glm::mat4 viewMatrix;
@@ -16,6 +22,7 @@ struct LightingPassInput
 	const std::vector<std::optional<DirectionalShadowMapInfo>>& directionalShadowMapInfos;
 	const std::vector<std::optional<PointShadowMapInfo>>& pointShadowMapInfos;
 	float pointLightMaxDistance;
+	const std::optional<ResolvedDepthImage>& resolvedDepthImage;
 };
 
 struct LightingPassOutput

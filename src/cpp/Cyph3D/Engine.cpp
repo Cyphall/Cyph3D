@@ -16,6 +16,7 @@
 #include <CyphGPU/DeviceSession.hpp>
 #include <CyphGPU/ShaderBundle.hpp>
 #include <CyphGPU/Swapchain.hpp>
+#include <CyphVR/Utils.hpp>
 #include <GLFW/glfw3.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/callback_sink.h>
@@ -109,6 +110,7 @@ std::optional<cgpu::DeviceSessionPtr> tryCreateDeviceSession()
 		context,
 		{
 			.application_name = "Cyph3D",
+			.custom_capabilities = cvr::getSupportedVRGPUCaps(context),
 		}
 	);
 
@@ -133,7 +135,9 @@ std::optional<cgpu::DeviceSessionPtr> tryCreateDeviceSession()
 	// Create device session
 	return cgpu::DeviceSession::create(
 		*selectedDevice,
-		{}
+		{
+			.custom_capabilities = cvr::getSupportedVRGPUCaps(*selectedDevice),
+		}
 	);
 }
 }

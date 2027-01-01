@@ -42,7 +42,10 @@ c3d::RenderRegistry c3d::UIViewport::_renderRegistry;
 
 std::unique_ptr<c3d::ObjectPicker> c3d::UIViewport::_objectPicker;
 
-cgpu::ImagePtr c3d::UIViewport::_lastViewportImage;
+std::optional<cgpu::ImagePtr> c3d::UIViewport::_lastViewportImage;
+
+std::optional<c3d::VRContext> c3d::UIViewport::_vrContext;
+std::string c3d::UIViewport::_vrInitFailedReason;
 
 void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 {
@@ -122,6 +125,12 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 					Engine::getScene().onPreRender(_renderRegistry, _camera);
 				}
 
+				if (_vrContext)
+				{
+					_vrContext->onUpdate(commandContext, _camera, _renderRegistry, sceneChanged, cameraChanged);
+					_lastViewportImage = std::nullopt;
+				}
+				else
 				{
 					auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
 					_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera.getView(), _camera.getProjection(), _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged);
@@ -131,12 +140,24 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 				_sceneChangeVersion = currentSceneChangeVersion;
 			}
 
-			ImGui::Image(
-				ImGui_ImplCyphGPU_ToTextureID(_lastViewportImage),
-				glm::vec2(_lastViewportImage->getDesc().extent),
-				ImVec2(0, 0),
-				ImVec2(1, 1)
-			);
+			if (_lastViewportImage)
+			{
+				ImGui::Image(
+					ImGui_ImplCyphGPU_ToTextureID(*_lastViewportImage),
+					glm::vec2(_sceneRenderer->getSize()),
+					ImVec2(0, 0),
+					ImVec2(1, 1)
+				);
+			}
+			else
+			{
+				ImGui::GetWindowDrawList()->AddRectFilled(
+					ImGui::GetCursorScreenPos(),
+					glm::vec2{ImGui::GetCursorScreenPos()} + glm::vec2{_sceneRenderer->getSize()},
+					IM_COL32(0, 0, 0, 255)
+				);
+				ImGui::Dummy(glm::vec2{_sceneRenderer->getSize()});
+			}
 
 			drawGizmo(viewportStartGlobal, viewportSize);
 
@@ -311,6 +332,48 @@ void c3d::UIViewport::drawHeader()
 		ImGui::EndCombo();
 	}
 
+	ImGui::Separator();
+
+	if (_vrContext)
+	{
+		if (ImGui::Button("Disable VR"))
+		{
+			_vrContext = std::nullopt;
+		}
+
+		if (_vrContext)
+		{
+			ImGui::Text("OpenXR Runtime: %s", _vrContext->getRuntimeName().c_str());
+		}
+	}
+	else
+	{
+		if (ImGui::Button("Enable VR"))
+		{
+			try
+			{
+				_vrContext.emplace();
+			}
+			catch (const std::exception& e)
+			{
+				_vrInitFailedReason = e.what();
+				ImGui::OpenPopup("VR initialization failed");
+			}
+		}
+	}
+
+	if (ImGui::BeginPopupModal("VR initialization failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove))
+	{
+		ImGui::TextUnformatted(_vrInitFailedReason.c_str());
+
+		if (ImGui::Button("Ok"))
+		{
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
+	}
+
 	ImGui::EndChild();
 
 	ImGui::SetCursorPosY(ImGui::GetCursorPosY() - style.ItemSpacing.y);
@@ -331,4 +394,9 @@ void c3d::UIViewport::shutdown()
 	_sceneRenderer = {};
 	_objectPicker = {};
 	_lastViewportImage = {};
+}
+
+bool c3d::UIViewport::isVREnabled()
+{
+	return _vrContext.has_value();
 }

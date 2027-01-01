@@ -3,6 +3,7 @@
 #include <Cyph3D/Rendering/RenderRegistry.h>
 #include <Cyph3D/Scene/Camera.h>
 #include <Cyph3D/UI/ObjectPicker.h>
+#include <Cyph3D/VrContext.h>
 
 #include <CyphGPU/fwd.hpp>
 #include <ImGuizmo.h>
@@ -24,6 +25,8 @@ public:
 
 	static void init();
 	static void shutdown();
+
+	static bool isVREnabled();
 
 private:
 	enum class RendererType
@@ -55,7 +58,10 @@ private:
 
 	static std::unique_ptr<ObjectPicker> _objectPicker;
 
-	static cgpu::ImagePtr _lastViewportImage;
+	static std::optional<cgpu::ImagePtr> _lastViewportImage;
+
+	static std::optional<VRContext> _vrContext;
+	static std::string _vrInitFailedReason;
 
 	static void drawGizmo(glm::vec2 viewportStart, glm::vec2 viewportSize);
 	static void drawHeader();

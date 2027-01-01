@@ -1,0 +1,49 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4a0f824..d1f9c39 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -90,7 +90,7 @@ if(WIN32)
+     message(STATUS "EGL disabled")
+ endif()
+ 
+-if(NOT OPENGL_INCOMPATIBLE)
++if(NOT OPENGL_INCOMPATIBLE AND FALSE)
+     set(OpenGL_GL_PREFERENCE GLVND)
+     find_package(OpenGL)
+ 
+@@ -103,7 +103,7 @@ if(NOT OPENGL_INCOMPATIBLE)
+     endif()
+ endif()
+ 
+-if(NOT OPENGLES_INCOMPATIBLE)
++if(NOT OPENGLES_INCOMPATIBLE AND FALSE)
+     find_package(OpenGLES COMPONENTS V3 V2)
+     find_package(EGL)
+     if(OPENGLES_FOUND AND EGL_FOUND)
+@@ -116,7 +116,7 @@ if(NOT OPENGLES_INCOMPATIBLE)
+ endif()
+ 
+ 
+-if(NOT EGL_INCOMPATIBLE)
++if(NOT EGL_INCOMPATIBLE AND FALSE)
+     find_package(EGL)
+     if(EGL_FOUND)
+         set(XR_USE_PLATFORM_EGL TRUE)
+@@ -139,7 +139,7 @@ if(NOT VULKAN_INCOMPATIBLE)
+     endif()
+ endif()
+ 
+-if(NOT METAL_INCOMPATIBLE)
++if(NOT METAL_INCOMPATIBLE AND FALSE)
+     find_package(MetalTools)
+     if(MetalTools_FOUND)
+         set(XR_USE_GRAPHICS_API_METAL TRUE)
+@@ -411,7 +411,7 @@ function(compile_glsl run_target_name)
+ endfunction()
+ 
+ # Not available in MinGW
+-if(MSVC)
++if(MSVC AND FALSE)
+     set(XR_USE_GRAPHICS_API_D3D11 TRUE)
+     add_definitions(-DXR_USE_GRAPHICS_API_D3D11)
+     set(XR_USE_GRAPHICS_API_D3D12 TRUE)

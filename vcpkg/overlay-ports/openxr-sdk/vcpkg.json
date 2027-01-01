@@ -1,0 +1,18 @@
+{
+	"name": "openxr-sdk",
+	"version": "1.1.65",
+	"description": "Generated headers and sources for OpenXR loader.",
+	"homepage": "https://github.com/khronosgroup/openxr-sdk",
+	"license": "Apache-2.0",
+	"dependencies": [
+		{
+			"name": "vcpkg-cmake",
+			"host": true
+		},
+		{
+			"name": "vcpkg-cmake-config",
+			"host": true
+		},
+		"vulkan-headers"
+	]
+}

@@ -25,6 +25,7 @@
 				"imgui-backend"
 			]
 		},
+		"cyphvr",
 		{
 			"name": "glfw3",
 			"features": [
@@ -41,6 +42,12 @@
 			"dependencies": [
 				{
 					"name": "cyphgpu",
+					"features": [
+						"tracy"
+					]
+				},
+				{
+					"name": "cyphvr",
 					"features": [
 						"tracy"
 					]

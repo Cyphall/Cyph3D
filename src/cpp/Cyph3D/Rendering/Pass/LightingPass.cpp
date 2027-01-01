@@ -66,6 +66,15 @@ c3d::LightingPass::LightingPass(glm::uvec2 size):
 
 c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& commandRecorder, LightingPassInput& input)
 {
+	std::optional<cgpu::CommandRecorder::GraphicsPassParams::DepthStencilAttachment::Resolve> resolve;
+	if (input.resolvedDepthImage)
+	{
+		resolve = {{
+			.image = input.resolvedDepthImage->depthImage,
+			.first_layer = input.resolvedDepthImage->layerIndex,
+		}};
+	}
+
 	commandRecorder.graphicsPass({
 		.color_attachments = {
 			{
@@ -82,6 +91,7 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 			.image = input.multisampledDepthImage,
 			.load_op = vk::AttachmentLoadOp::eLoad,
 			.store_op = vk::AttachmentStoreOp::eNone,
+			.resolve = resolve,
 		}},
 		.callback = [&](cgpu::GraphicsPassContext& ctx) {
 			auto invViewMatrix = glm::affineInverse(input.viewMatrix);

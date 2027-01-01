@@ -13,6 +13,14 @@ c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size):
 {
 }
 
+void c3d::RasterizationSceneRenderer::submitDepthImage(const cgpu::ImagePtr& depthImage, uint32_t layerIndex)
+{
+	_resolvedDepthImage = {{
+		.depthImage = depthImage,
+		.layerIndex = layerIndex
+	}};
+}
+
 cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Z prepass
@@ -44,10 +52,13 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 		.projectionMatrix = projectionMatrix,
 		.directionalShadowMapInfos = shadowMapPassOutput.directionalShadowMapInfos,
 		.pointShadowMapInfos = shadowMapPassOutput.pointShadowMapInfos,
-		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance
+		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance,
+		.resolvedDepthImage = _resolvedDepthImage,
 	};
 
 	LightingPassOutput lightingPassOutput = _lightingPass.render(commandRecorder, lightingPassInput);
+
+	_resolvedDepthImage = std::nullopt;
 
 	// Exposure pass
 

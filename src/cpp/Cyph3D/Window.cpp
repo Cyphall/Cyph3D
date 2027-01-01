@@ -1,6 +1,7 @@
 #include "Window.h"
 
 #include <Cyph3D/Engine.h>
+#include <Cyph3D/UI/Window/UIViewport.h>
 
 #include <backends/imgui_impl_glfw.h>
 #include <CyphGPU/Device.hpp>
@@ -180,7 +181,9 @@ const cgpu::SwapchainPtr& c3d::Window::getSwapchain()
 
 void c3d::Window::ensureValidSwapchain()
 {
-	while (!_swapchain || !_swapchain->tryGetImage())
+	while (!_swapchain ||
+		!_swapchain->tryGetImage() ||
+		(_swapchain->getDesc().present_mode == vk::PresentModeKHR::eImmediate) != UIViewport::isVREnabled())
 	{
 		glm::ivec2 extent;
 		glfwGetFramebufferSize(_glfwWindow, &extent.x, &extent.y);
@@ -197,6 +200,7 @@ void c3d::Window::ensureValidSwapchain()
 				.format = _surfaceFormat,
 				.preferred_extent = extent,
 				.usages = vk::ImageUsageFlagBits2KHR::eColorAttachment,
+				.present_mode = UIViewport::isVREnabled() ? vk::PresentModeKHR::eImmediate : vk::PresentModeKHR::eFifo,
 				.old_swapchain = _swapchain ? std::optional{_swapchain} : std::nullopt,
 			}
 		);
