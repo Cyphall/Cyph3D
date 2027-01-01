@@ -25,7 +25,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	ShadowMapPassInput shadowMapPassInput{
 		.registry = registry,
 		.sceneChanged = sceneChanged,
-		.cameraChanged = cameraChanged
+		.cameraChanged = cameraChanged,
 	};
 
 	ShadowMapPassOutput shadowMapPassOutput = _shadowMapPass.render(commandRecorder, shadowMapPassInput);
@@ -61,7 +61,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = lightingPassOutput.lightImage,
-		.exposure = exposure
+		.exposure = exposure,
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(commandRecorder, exposurePassInput);
@@ -69,7 +69,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	// Bloom pass
 
 	BloomPassInput bloomPassInput{
-		.lightImage = exposurePassOutput.lightImage
+		.lightImage = exposurePassOutput.lightImage,
 	};
 
 	BloomPassOutput bloomPassOutput = _bloomPass.render(commandRecorder, bloomPassInput);
@@ -77,7 +77,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	// Tone mapping pass
 
 	ToneMappingPassInput toneMappingPassInput{
-		.lightImage = bloomPassOutput.lightImage
+		.lightImage = bloomPassOutput.lightImage,
 	};
 
 	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(commandRecorder, toneMappingPassInput);

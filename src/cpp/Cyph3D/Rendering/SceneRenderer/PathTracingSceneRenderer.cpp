@@ -34,7 +34,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 		.projectionMatrices = projectionMatrices,
 		.sampleCount = _sampleCount,
 		.sceneChanged = sceneChanged,
-		.cameraChanged = cameraChanged
+		.cameraChanged = cameraChanged,
 	};
 
 	PathTracePassOutput pathTracePassOutput = _pathTracePass.render(commandRecorder, pathTracePassInput);
@@ -48,7 +48,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 
 	NormalizationPassInput normalizationPassInput{
 		.lightImage = pathTracePassOutput.lightImage,
-		.accumulatedSamples = pathTracePassOutput.accumulatedSamples
+		.accumulatedSamples = pathTracePassOutput.accumulatedSamples,
 	};
 
 	NormalizationPassOutput normalizationPassOutput = _normalizationPass.render(commandRecorder, normalizationPassInput);
@@ -57,7 +57,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = normalizationPassOutput.lightImage,
-		.exposure = exposure
+		.exposure = exposure,
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(commandRecorder, exposurePassInput);
@@ -65,7 +65,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 	// Bloom pass
 
 	BloomPassInput bloomPassInput{
-		.lightImage = exposurePassOutput.lightImage
+		.lightImage = exposurePassOutput.lightImage,
 	};
 
 	BloomPassOutput bloomPassOutput = _bloomPass.render(commandRecorder, bloomPassInput);
@@ -73,7 +73,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 	// Tone mapping pass
 
 	ToneMappingPassInput toneMappingPassInput{
-		.lightImage = bloomPassOutput.lightImage
+		.lightImage = bloomPassOutput.lightImage,
 	};
 
 	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(commandRecorder, toneMappingPassInput);

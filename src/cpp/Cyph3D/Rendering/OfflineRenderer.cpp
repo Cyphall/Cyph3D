@@ -43,7 +43,7 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 
 	NormalizationPassInput normalizationPassInput{
 		.lightImage = _pathTracePassOutput.lightImage,
-		.accumulatedSamples = _pathTracePassOutput.accumulatedSamples
+		.accumulatedSamples = _pathTracePassOutput.accumulatedSamples,
 	};
 
 	NormalizationPassOutput normalizationPassOutput = _normalizationPass.render(cmdRec, normalizationPassInput);
@@ -52,7 +52,7 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = normalizationPassOutput.lightImage,
-		.exposure = _camera->getExposure()
+		.exposure = _camera->getExposure(),
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(cmdRec, exposurePassInput);
@@ -60,7 +60,7 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 	// Bloom pass
 
 	BloomPassInput bloomPassInput{
-		.lightImage = exposurePassOutput.lightImage
+		.lightImage = exposurePassOutput.lightImage,
 	};
 
 	BloomPassOutput bloomPassOutput = _bloomPass.render(cmdRec, bloomPassInput);
@@ -68,7 +68,7 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 	// Tone mapping pass
 
 	ToneMappingPassInput toneMappingPassInput{
-		.lightImage = bloomPassOutput.lightImage
+		.lightImage = bloomPassOutput.lightImage,
 	};
 
 	ToneMappingPassOutput toneMappingPassOutput = _toneMappingPass.render(cmdRec, toneMappingPassInput);
