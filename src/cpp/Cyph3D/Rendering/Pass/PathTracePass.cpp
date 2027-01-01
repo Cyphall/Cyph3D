@@ -53,7 +53,7 @@ void uvToRay(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invP
 }
 }
 
-c3d::PathTracePass::PathTracePass(const glm::uvec2& size):
+c3d::PathTracePass::PathTracePass(glm::uvec2 size):
 	RenderPass(size, "Path trace pass")
 {
 	createPipelineState();

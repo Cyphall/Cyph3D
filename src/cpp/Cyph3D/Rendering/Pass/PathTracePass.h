@@ -25,7 +25,7 @@ struct PathTracePassOutput
 class PathTracePass : public RenderPass<PathTracePassInput, PathTracePassOutput>
 {
 public:
-	explicit PathTracePass(const glm::uvec2& size);
+	explicit PathTracePass(glm::uvec2 size);
 
 private:
 	cgpu::TLASPtr _tlas;
