@@ -9,7 +9,8 @@ class RenderRegistry;
 struct ZPrepassInput
 {
 	const RenderRegistry& registry;
-	glm::mat4 viewProjectionMatrix;
+	glm::mat4 viewMatrix;
+	glm::mat4 projectionMatrix;
 };
 
 struct ZPrepassOutput

@@ -22,14 +22,14 @@ glm::uvec2 c3d::SceneRenderer::getSize() const
 	return _size;
 }
 
-cgpu::ImagePtr c3d::SceneRenderer::render(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::SceneRenderer::render(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	sceneChanged |= _firstRender;
 	cameraChanged |= _firstRender;
 	_firstRender = false;
 
 	cgpu::ScopedDebugRegion debugRegion{commandRecorder, _name};
-	return onRender(commandRecorder, viewProjectionMatrix, exposure, registry, sceneChanged, cameraChanged);
+	return onRender(commandRecorder, viewMatrix, projectionMatrix, exposure, registry, sceneChanged, cameraChanged);
 }
 
 void c3d::SceneRenderer::resize(glm::uvec2 size)

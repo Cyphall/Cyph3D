@@ -23,7 +23,7 @@ private:
 	BloomPass _bloomPass;
 	ToneMappingPass _toneMappingPass;
 
-	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
+	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
 	void onResize() override;
 };
 }

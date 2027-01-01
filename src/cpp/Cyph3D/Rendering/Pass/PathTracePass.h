@@ -9,7 +9,8 @@ class RenderRegistry;
 struct PathTracePassInput
 {
 	const RenderRegistry& registry;
-	glm::mat4 viewProjectionMatrix;
+	glm::mat4 viewMatrix;
+	glm::mat4 projectionMatrix;
 	uint32_t sampleCount;
 	bool sceneChanged;
 	bool cameraChanged;

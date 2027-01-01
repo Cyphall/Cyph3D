@@ -18,7 +18,6 @@ struct VIn
 struct V2F
 {
 	float4 rasterPosition : SV_Position;
-	float2 texCoord;
 };
 
 struct FOut
@@ -34,7 +33,6 @@ V2F main(VIn input)
 
 	V2F output;
 	output.rasterPosition = float4(texCoord * 2.0 - 1.0, 1.0, 1.0);
-	output.texCoord = texCoord;
 	return output;
 }
 

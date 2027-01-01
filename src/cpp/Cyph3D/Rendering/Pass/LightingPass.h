@@ -11,7 +11,8 @@ struct LightingPassInput
 {
 	const cgpu::ImagePtr& multisampledDepthImage;
 	const RenderRegistry& registry;
-	glm::mat4 viewProjectionMatrix;
+	glm::mat4 viewMatrix;
+	glm::mat4 projectionMatrix;
 	const std::vector<std::optional<DirectionalShadowMapInfo>>& directionalShadowMapInfos;
 	const std::vector<std::optional<PointShadowMapInfo>>& pointShadowMapInfos;
 	float pointLightMaxDistance;

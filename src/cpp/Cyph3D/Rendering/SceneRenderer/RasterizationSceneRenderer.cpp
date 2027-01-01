@@ -13,13 +13,14 @@ c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size):
 {
 }
 
-cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Z prepass
 
 	ZPrepassInput zPrepassInput{
 		.registry = registry,
-		.viewProjectionMatrix = viewProjectionMatrix
+		.viewMatrix = viewMatrix,
+		.projectionMatrix = projectionMatrix,
 	};
 
 	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
@@ -39,7 +40,8 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	LightingPassInput lightingPassInput{
 		.multisampledDepthImage = zPrepassOutput.multisampledDepthImage,
 		.registry = registry,
-		.viewProjectionMatrix = viewProjectionMatrix,
+		.viewMatrix = viewMatrix,
+		.projectionMatrix = projectionMatrix,
 		.directionalShadowMapInfos = shadowMapPassOutput.directionalShadowMapInfos,
 		.pointShadowMapInfos = shadowMapPassOutput.pointShadowMapInfos,
 		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance

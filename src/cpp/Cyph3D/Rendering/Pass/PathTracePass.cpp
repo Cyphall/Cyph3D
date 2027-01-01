@@ -41,15 +41,15 @@ struct GPUInstance
 	float emissiveScale{};
 };
 
-void uvToRay(glm::vec2 uv, const glm::mat4& invViewProjectionMatrix, cgpu::shader_types::float3& origin, cgpu::shader_types::float3& direction)
+void uvToRay(glm::vec2 uv, const glm::mat4& invViewMatrix, const glm::mat4& invProjectionMatrix, cgpu::shader_types::float3& origin, cgpu::shader_types::float3& direction)
 {
-	glm::vec4 posNear = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 0.0f, 1.0f};
+	glm::vec4 posNear = invProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 0.0f, 1.0f};
 	posNear /= posNear.w;
-	glm::vec4 posFar = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 1.0f, 1.0f};
+	glm::vec4 posFar = invProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 1.0f, 1.0f};
 	posFar /= posFar.w;
 
-	origin = glm::vec3{posNear};
-	direction = glm::vec3{posFar} - glm::vec3{posNear};
+	origin = glm::vec3{invViewMatrix * posNear};
+	direction = glm::mat3{invViewMatrix} * (glm::vec3{posFar} - glm::vec3{posNear});
 }
 }
 
@@ -74,6 +74,9 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 
 	commandRecorder.computePass({
 		.callback = [&](cgpu::ComputePassContext& ctx) {
+			auto invViewMatrix = glm::affineInverse(input.viewMatrix);
+			auto invProjectionMatrix = glm::inverse(input.projectionMatrix);
+
 			std::optional<cgpu::BufferPtr> instanceBuffer;
 			if (!input.registry.getModelRenderRequests().empty())
 			{
@@ -140,8 +143,6 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				bool u_resetAccumulation;
 			} parameters{};
 
-			auto invViewProjectionMatrix = glm::inverse(input.viewProjectionMatrix);
-
 			SkyboxAsset* skybox = Engine::getScene().getSkybox();
 
 			parameters.u_size = _size;
@@ -155,10 +156,10 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				parameters.u_skyboxImage = ctx.getSampledImageDescriptor(skybox->getCubemap()->getImage(), {.type = vk::ImageViewType::eCube});
 				parameters.u_skyboxRotation = glm::mat3{glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3{0, 1, 0})};
 			}
-			uvToRay({0, 0}, invViewProjectionMatrix, parameters.u_rayOriginTL, parameters.u_rayDirectionTL);
-			uvToRay({1, 0}, invViewProjectionMatrix, parameters.u_rayOriginTR, parameters.u_rayDirectionTR);
-			uvToRay({0, 1}, invViewProjectionMatrix, parameters.u_rayOriginBL, parameters.u_rayDirectionBL);
-			uvToRay({1, 1}, invViewProjectionMatrix, parameters.u_rayOriginBR, parameters.u_rayDirectionBR);
+			uvToRay({0, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginTL, parameters.u_rayDirectionTL);
+			uvToRay({1, 0}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginTR, parameters.u_rayDirectionTR);
+			uvToRay({0, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginBL, parameters.u_rayDirectionBL);
+			uvToRay({1, 1}, invViewMatrix, invProjectionMatrix, parameters.u_rayOriginBR, parameters.u_rayDirectionBR);
 			parameters.u_batchIndex = _batchIndex;
 			parameters.u_sampleCount = input.sampleCount;
 			parameters.u_resetAccumulation = _accumulatedSamples == 0;

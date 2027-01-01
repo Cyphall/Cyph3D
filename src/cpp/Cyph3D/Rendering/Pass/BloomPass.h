@@ -4,8 +4,6 @@
 
 namespace c3d
 {
-class Camera;
-
 struct BloomPassInput
 {
 	const cgpu::ImagePtr& lightImage;

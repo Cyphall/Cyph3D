@@ -24,13 +24,14 @@ void c3d::PathTracingSceneRenderer::setAccumulationOnlyMode(bool enabled)
 	_accumulationOnlyMode = enabled;
 }
 
-cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Path trace pass
 
 	PathTracePassInput pathTracePassInput{
 		.registry = registry,
-		.viewProjectionMatrix = viewProjectionMatrix,
+		.viewMatrix = viewMatrix,
+		.projectionMatrix = projectionMatrix,
 		.sampleCount = _sampleCount,
 		.sceneChanged = sceneChanged,
 		.cameraChanged = cameraChanged

@@ -22,7 +22,8 @@ void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t ray
 
 	PathTracePassInput pathTracePassInput{
 		.registry = *_registry,
-		.viewProjectionMatrix = _camera->getProjection() * _camera->getView(),
+		.viewMatrix = _camera->getView(),
+		.projectionMatrix = _camera->getProjection(),
 		.sampleCount = rayCount,
 		.sceneChanged = _firstTrace,
 		.cameraChanged = _firstTrace

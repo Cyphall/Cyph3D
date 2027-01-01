@@ -38,6 +38,7 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 				_fragmentOutputState
 			);
 
+			glm::mat4 vpMatrix = input.projectionMatrix * input.viewMatrix;
 			for (const ModelRenderer::RenderData& model : input.registry.getModelRenderRequests())
 			{
 				ctx.bindIndexBuffer(model.mesh.getIndexBuffer(), model.mesh.getIndexType());
@@ -49,7 +50,7 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 					PositionVertexData* u_vertexList{};
 				} parameters{};
 
-				parameters.u_mvpMatrix = input.viewProjectionMatrix * model.transform.getLocalToWorldMatrix();
+				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
 				parameters.u_vertexList = ctx.getBufferDevicePtr<PositionVertexData>(
 					model.mesh.getPositionVertexBuffer(),
 					cgpu::GraphicsStage::eVertex,
