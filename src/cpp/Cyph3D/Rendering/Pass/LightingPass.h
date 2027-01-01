@@ -6,13 +6,12 @@
 namespace c3d
 {
 class RenderRegistry;
-class Camera;
 
 struct LightingPassInput
 {
 	const cgpu::ImagePtr& multisampledDepthImage;
 	const RenderRegistry& registry;
-	Camera& camera;
+	glm::mat4 viewProjectionMatrix;
 	const std::vector<std::optional<DirectionalShadowMapInfo>>& directionalShadowMapInfos;
 	const std::vector<std::optional<PointShadowMapInfo>>& pointShadowMapInfos;
 	float pointLightMaxDistance;

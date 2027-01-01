@@ -28,11 +28,14 @@ cbuffer Parameters
 	RWTexture2D<float4>::Handle u_lightImage;
 	TextureCube<float3>::Handle u_skyboxImage;
 	float3x3 u_skyboxRotation;
-	float3 u_camPosition;
-	float3 u_camRayTL;
-	float3 u_camRayTR;
-	float3 u_camRayBL;
-	float3 u_camRayBR;
+	float3 u_rayOriginTL;
+	float3 u_rayOriginTR;
+	float3 u_rayOriginBL;
+	float3 u_rayOriginBR;
+	float3 u_rayDirectionTL;
+	float3 u_rayDirectionTR;
+	float3 u_rayDirectionBL;
+	float3 u_rayDirectionBR;
 	uint32_t u_batchIndex;
 	uint32_t u_sampleCount;
 	bool u_resetAccumulation;
@@ -269,7 +272,8 @@ void handleMiss(RayDesc ray, inout float3 light, inout float3 throughput)
 {
 	if (uint2(u_skyboxImage).x != 0)
 	{
-		float3 skyboxDir = ray.Direction * float3(1, 1, -1);
+		float3 skyboxDir = ray.Direction;
+		skyboxDir.z *= -1.0;
 		skyboxDir = mul(u_skyboxRotation, skyboxDir);
 		float3 skyboxLight = u_skyboxImage.SampleLevel(u_skyboxSampler, skyboxDir, 0.0).rgb;
 		light += float3(throughput * skyboxLight);
@@ -298,16 +302,18 @@ void main(uint3 threadID : SV_DispatchThreadID)
 		ray.TMin = 0.0;
 		ray.TMax = 1#INF;
 
-		float3 throughput = 1.0;
-		ray.Origin = u_camPosition;
-
 		float2 PS_rayPos = float2(tid) + 0.5 + (getRandom(uint4(tid, u_batchIndex, randomOffset++)).xy - 0.5);
 		float2 UVS_rayPos = PS_rayPos / float2(u_size);
 
-		float3 topRayDir = lerp(u_camRayTL, u_camRayTR, UVS_rayPos.x);
-		float3 bottomRayDir = lerp(u_camRayBL, u_camRayBR, UVS_rayPos.x);
+		float3 topRayPos = lerp(u_rayOriginTL, u_rayOriginTR, UVS_rayPos.x);
+		float3 bottomRayPos = lerp(u_rayOriginBL, u_rayOriginBR, UVS_rayPos.x);
+		ray.Origin = lerp(topRayPos, bottomRayPos, UVS_rayPos.y);
+
+		float3 topRayDir = lerp(u_rayDirectionTL, u_rayDirectionTR, UVS_rayPos.x);
+		float3 bottomRayDir = lerp(u_rayDirectionBL, u_rayDirectionBR, UVS_rayPos.x);
 		ray.Direction = normalize(lerp(topRayDir, bottomRayDir, UVS_rayPos.y));
 
+		float3 throughput = 1.0;
 		for (uint d = 0; d < MAX_DEPTH; d++)
 		{
 			if (all(throughput == 0.0))

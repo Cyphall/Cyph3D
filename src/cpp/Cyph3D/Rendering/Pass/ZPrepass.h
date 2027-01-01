@@ -5,12 +5,11 @@
 namespace c3d
 {
 class RenderRegistry;
-class Camera;
 
 struct ZPrepassInput
 {
 	const RenderRegistry& registry;
-	Camera& camera;
+	glm::mat4 viewProjectionMatrix;
 };
 
 struct ZPrepassOutput

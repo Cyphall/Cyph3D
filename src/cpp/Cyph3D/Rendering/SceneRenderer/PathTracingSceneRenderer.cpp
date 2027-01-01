@@ -24,13 +24,13 @@ void c3d::PathTracingSceneRenderer::setAccumulationOnlyMode(bool enabled)
 	_accumulationOnlyMode = enabled;
 }
 
-cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Path trace pass
 
 	PathTracePassInput pathTracePassInput{
 		.registry = registry,
-		.camera = camera,
+		.viewProjectionMatrix = viewProjectionMatrix,
 		.sampleCount = _sampleCount,
 		.sceneChanged = sceneChanged,
 		.cameraChanged = cameraChanged
@@ -56,7 +56,7 @@ cgpu::ImagePtr c3d::PathTracingSceneRenderer::onRender(cgpu::CommandRecorder& co
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = normalizationPassOutput.lightImage,
-		.camera = camera
+		.exposure = exposure
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(commandRecorder, exposurePassInput);

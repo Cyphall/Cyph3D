@@ -29,7 +29,7 @@ private:
 
 	bool _accumulationOnlyMode = false;
 
-	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
+	cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) override;
 	void onResize() override;
 };
 }

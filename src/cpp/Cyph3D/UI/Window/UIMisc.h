@@ -3,6 +3,7 @@
 #include <Cyph3D/Rendering/RenderRegistry.h>
 #include <Cyph3D/Scene/Camera.h>
 
+#include <array>
 #include <atomic>
 #include <CyphGPU/fwd.hpp>
 #include <filesystem>

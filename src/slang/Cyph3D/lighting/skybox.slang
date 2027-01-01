@@ -1,6 +1,11 @@
 cbuffer Parameters
 {
-	float4x4 u_invMvpMatrix;
+	float3x3 u_skyboxRotation;
+	float3 u_rayDirectionTL;
+	float3 u_rayDirectionTR;
+	float3 u_rayDirectionBL;
+	float3 u_rayDirectionBR;
+	float2 u_invExtentF;
 	TextureCube::Handle u_image;
 	SamplerState::Handle u_sampler;
 };
@@ -36,16 +41,12 @@ V2F main(VIn input)
 [[shader("fragment")]]
 FOut main(V2F input)
 {
-	float3 ndcPosNear = {input.texCoord * 2.0 - 1.0, 0.0};
-	float3 ndcPosFar = {input.texCoord * 2.0 - 1.0, 1.0};
-
-	float4 localPosNear = mul(u_invMvpMatrix, float4(ndcPosNear, 1.0));
-	localPosNear /= localPosNear.w;
-	float4 localPosFar = mul(u_invMvpMatrix, float4(ndcPosFar, 1.0));
-	localPosFar /= localPosFar.w;
-
-	float3 dir = localPosFar.xyz - localPosNear.xyz;
+	float2 screenUV = input.rasterPosition.xy * u_invExtentF;
+	float3 topRayDir = lerp(u_rayDirectionTL, u_rayDirectionTR, screenUV.x);
+	float3 bottomRayDir = lerp(u_rayDirectionBL, u_rayDirectionBR, screenUV.x);
+	float3 dir = normalize(lerp(topRayDir, bottomRayDir, screenUV.y));
 	dir.z *= -1.0;
+	dir = mul(u_skyboxRotation, dir);
 
 	FOut output;
 	output.color = float4(u_image.Sample(u_sampler, dir).rgb, 1);

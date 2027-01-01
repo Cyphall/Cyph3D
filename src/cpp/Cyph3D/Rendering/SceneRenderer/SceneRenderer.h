@@ -5,7 +5,6 @@
 
 namespace c3d
 {
-class Camera;
 class RenderRegistry;
 
 class SceneRenderer
@@ -14,7 +13,7 @@ public:
 	SceneRenderer(std::string_view name, glm::uvec2 size);
 	virtual ~SceneRenderer() = default;
 
-	cgpu::ImagePtr render(cgpu::CommandRecorder& commandRecorder, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged);
+	cgpu::ImagePtr render(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged);
 	void resize(glm::uvec2 size);
 
 	glm::uvec2 getSize() const;
@@ -32,7 +31,7 @@ protected:
 
 	bool _firstRender = true;
 
-	virtual cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) = 0;
+	virtual cgpu::ImagePtr onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged) = 0;
 	virtual void onResize() = 0;
 };
 }

@@ -5,12 +5,11 @@
 namespace c3d
 {
 class RenderRegistry;
-class Camera;
 
 struct PathTracePassInput
 {
 	const RenderRegistry& registry;
-	Camera& camera;
+	glm::mat4 viewProjectionMatrix;
 	uint32_t sampleCount;
 	bool sceneChanged;
 	bool cameraChanged;

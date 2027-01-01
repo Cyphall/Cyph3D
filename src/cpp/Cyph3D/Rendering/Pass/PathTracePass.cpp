@@ -8,7 +8,6 @@
 #include <Cyph3D/Helper/MathHelper.h>
 #include <Cyph3D/Rendering/RenderRegistry.h>
 #include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
-#include <Cyph3D/Scene/Camera.h>
 #include <Cyph3D/Scene/Scene.h>
 #include <Cyph3D/Scene/Transform.h>
 
@@ -41,6 +40,17 @@ struct GPUInstance
 	float metalnessValue{};
 	float emissiveScale{};
 };
+
+void uvToRay(glm::vec2 uv, const glm::mat4& invViewProjectionMatrix, cgpu::shader_types::float3& origin, cgpu::shader_types::float3& direction)
+{
+	glm::vec4 posNear = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 0.0f, 1.0f};
+	posNear /= posNear.w;
+	glm::vec4 posFar = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 1.0f, 1.0f};
+	posFar /= posFar.w;
+
+	origin = glm::vec3{posNear};
+	direction = glm::vec3{posFar} - glm::vec3{posNear};
+}
 }
 
 c3d::PathTracePass::PathTracePass(const glm::uvec2& size):
@@ -117,15 +127,20 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				RWTexture2D<>::Handle u_lightImage;
 				TextureCube<>::Handle u_skyboxImage;
 				float3x3 u_skyboxRotation;
-				float3 u_camPosition;
-				float3 u_camRayTL;
-				float3 u_camRayTR;
-				float3 u_camRayBL;
-				float3 u_camRayBR;
+				float3 u_rayOriginTL;
+				float3 u_rayOriginTR;
+				float3 u_rayOriginBL;
+				float3 u_rayOriginBR;
+				float3 u_rayDirectionTL;
+				float3 u_rayDirectionTR;
+				float3 u_rayDirectionBL;
+				float3 u_rayDirectionBR;
 				uint32_t u_batchIndex;
 				uint32_t u_sampleCount;
 				bool u_resetAccumulation;
 			} parameters{};
+
+			auto invViewProjectionMatrix = glm::inverse(input.viewProjectionMatrix);
 
 			SkyboxAsset* skybox = Engine::getScene().getSkybox();
 
@@ -140,11 +155,10 @@ c3d::PathTracePassOutput c3d::PathTracePass::onRender(cgpu::CommandRecorder& com
 				parameters.u_skyboxImage = ctx.getSampledImageDescriptor(skybox->getCubemap()->getImage(), {.type = vk::ImageViewType::eCube});
 				parameters.u_skyboxRotation = glm::mat3{glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3{0, 1, 0})};
 			}
-			parameters.u_camPosition = input.camera.getPosition();
-			parameters.u_camRayTL = input.camera.getCornerRays()[0];
-			parameters.u_camRayTR = input.camera.getCornerRays()[1];
-			parameters.u_camRayBL = input.camera.getCornerRays()[2];
-			parameters.u_camRayBR = input.camera.getCornerRays()[3];
+			uvToRay({0, 0}, invViewProjectionMatrix, parameters.u_rayOriginTL, parameters.u_rayDirectionTL);
+			uvToRay({1, 0}, invViewProjectionMatrix, parameters.u_rayOriginTR, parameters.u_rayDirectionTR);
+			uvToRay({0, 1}, invViewProjectionMatrix, parameters.u_rayOriginBL, parameters.u_rayDirectionBL);
+			uvToRay({1, 1}, invViewProjectionMatrix, parameters.u_rayOriginBR, parameters.u_rayDirectionBR);
 			parameters.u_batchIndex = _batchIndex;
 			parameters.u_sampleCount = input.sampleCount;
 			parameters.u_resetAccumulation = _accumulatedSamples == 0;

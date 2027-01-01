@@ -2,7 +2,6 @@
 
 #include <Cyph3D/Engine.h>
 #include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
-#include <Cyph3D/Scene/Camera.h>
 
 #include <CyphGPU/ComputePassContext.hpp>
 #include <CyphGPU/ComputeShaderState.hpp>
@@ -27,7 +26,7 @@ c3d::ExposurePassOutput c3d::ExposurePass::onRender(cgpu::CommandRecorder& comma
 
 			parameters.u_size = _size;
 			parameters.u_image = ctx.getStorageImageDescriptor(input.lightImage, cgpu::StorageAccess::eReadWrite);
-			parameters.u_exposure = input.camera.getExposure();
+			parameters.u_exposure = input.exposure;
 
 			ctx.dispatchThreads(_computeShaderState, {_size, 1}, {8, 8, 1}, parameters);
 		},

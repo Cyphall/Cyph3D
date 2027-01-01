@@ -13,13 +13,13 @@ c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size):
 {
 }
 
-cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, Camera& camera, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
+cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& commandRecorder, const glm::mat4& viewProjectionMatrix, float exposure, const RenderRegistry& registry, bool sceneChanged, bool cameraChanged)
 {
 	// Z prepass
 
 	ZPrepassInput zPrepassInput{
 		.registry = registry,
-		.camera = camera
+		.viewProjectionMatrix = viewProjectionMatrix
 	};
 
 	ZPrepassOutput zPrepassOutput = _zPrepass.render(commandRecorder, zPrepassInput);
@@ -39,7 +39,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 	LightingPassInput lightingPassInput{
 		.multisampledDepthImage = zPrepassOutput.multisampledDepthImage,
 		.registry = registry,
-		.camera = camera,
+		.viewProjectionMatrix = viewProjectionMatrix,
 		.directionalShadowMapInfos = shadowMapPassOutput.directionalShadowMapInfos,
 		.pointShadowMapInfos = shadowMapPassOutput.pointShadowMapInfos,
 		.pointLightMaxDistance = shadowMapPassOutput.pointLightMaxDistance
@@ -51,7 +51,7 @@ cgpu::ImagePtr c3d::RasterizationSceneRenderer::onRender(cgpu::CommandRecorder& 
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = lightingPassOutput.lightImage,
-		.camera = camera
+		.exposure = exposure
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(commandRecorder, exposurePassInput);

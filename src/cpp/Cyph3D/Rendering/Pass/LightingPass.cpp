@@ -8,7 +8,6 @@
 #include <Cyph3D/Helper/MathHelper.h>
 #include <Cyph3D/Rendering/RenderRegistry.h>
 #include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
-#include <Cyph3D/Scene/Camera.h>
 #include <Cyph3D/Scene/Scene.h>
 #include <Cyph3D/Scene/Transform.h>
 
@@ -45,6 +44,16 @@ struct GPUPointLight
 	TextureCube<>::Handle image{};
 	float maxTexelSizeAtUnitDistance{};
 };
+
+void uvToDir(glm::vec2 uv, const glm::mat4& invViewProjectionMatrix, cgpu::shader_types::float3& direction)
+{
+	glm::vec4 posNear = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 0.0f, 1.0f};
+	posNear /= posNear.w;
+	glm::vec4 posFar = invViewProjectionMatrix * glm::vec4{uv * 2.0f - 1.0f, 1.0f, 1.0f};
+	posFar /= posFar.w;
+
+	direction = glm::vec3{posFar} - glm::vec3{posNear};
+}
 }
 
 c3d::LightingPass::LightingPass(glm::uvec2 size):
@@ -75,6 +84,8 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 			.store_op = vk::AttachmentStoreOp::eNone,
 		}},
 		.callback = [&](cgpu::GraphicsPassContext& ctx) {
+			auto invViewProjectionMatrix = glm::inverse(input.viewProjectionMatrix);
+
 			{
 				std::optional<cgpu::BufferPtr> directionalLightBuffer;
 				if (!input.registry.getDirectionalLightRenderRequests().empty())
@@ -156,7 +167,11 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 					SamplerState::Handle u_materialSampler{};
 					SamplerComparisonState::Handle u_directionalLightSampler{};
 					SamplerComparisonState::Handle u_pointLightSampler{};
-					float3 u_viewPos{};
+					float3 u_rayDirectionTL;
+					float3 u_rayDirectionTR;
+					float3 u_rayDirectionBL;
+					float3 u_rayDirectionBR;
+					float2 u_invExtentF;
 					uint32_t u_frameIndex{};
 					uint32_t u_directionalLightCount{};
 					uint32_t u_pointLightCount{};
@@ -191,13 +206,16 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				parameters.u_materialSampler = Engine::getAssetManager().getTextureSampler()->getDescriptor();
 				parameters.u_directionalLightSampler = _directionalLightSampler->getDescriptor();
 				parameters.u_pointLightSampler = _pointLightSampler->getDescriptor();
-				parameters.u_viewPos = input.camera.getPosition();
+				uvToDir({0, 0}, invViewProjectionMatrix, parameters.u_rayDirectionTL);
+				uvToDir({1, 0}, invViewProjectionMatrix, parameters.u_rayDirectionTR);
+				uvToDir({0, 1}, invViewProjectionMatrix, parameters.u_rayDirectionBL);
+				uvToDir({1, 1}, invViewProjectionMatrix, parameters.u_rayDirectionBR);
+				parameters.u_invExtentF = 1.0f / glm::vec2{_size};
 				parameters.u_frameIndex = _frameIndex;
 				parameters.u_directionalLightCount = static_cast<uint32_t>(input.registry.getDirectionalLightRenderRequests().size());
 				parameters.u_pointLightCount = static_cast<uint32_t>(input.registry.getPointLightRenderRequests().size());
 				parameters.u_pointLightMaxDistance = input.pointLightMaxDistance;
 
-				glm::mat4 vpMatrix = input.camera.getProjection() * input.camera.getView();
 				for (const ModelRenderer::RenderData& model : input.registry.getModelRenderRequests())
 				{
 					ctx.bindIndexBuffer(model.mesh.getIndexBuffer(), model.mesh.getIndexType());
@@ -211,7 +229,7 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 
 					parameters.u_normalMatrix = glm::inverseTranspose(glm::mat3(model.transform.getLocalToWorldMatrix()));
 					parameters.u_mMatrix = model.transform.getLocalToWorldMatrix();
-					parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
+					parameters.u_mvpMatrix = input.viewProjectionMatrix * model.transform.getLocalToWorldMatrix();
 					parameters.u_positionVertexList = ctx.getBufferDevicePtr<PositionVertexData>(
 						model.mesh.getPositionVertexBuffer(),
 						cgpu::GraphicsStage::eVertex,
@@ -250,16 +268,22 @@ c3d::LightingPassOutput c3d::LightingPass::onRender(cgpu::CommandRecorder& comma
 				using namespace cgpu::shader_types;
 				struct
 				{
-					float4x4 u_invMvpMatrix;
+					float3x3 u_skyboxRotation;
+					float3 u_rayDirectionTL;
+					float3 u_rayDirectionTR;
+					float3 u_rayDirectionBL;
+					float3 u_rayDirectionBR;
+					float2 u_invExtentF;
 					TextureCube<>::Handle u_image;
 					SamplerState::Handle u_sampler;
 				} parameters{};
 
-				parameters.u_invMvpMatrix = glm::inverse(
-					input.camera.getProjection() *
-					glm::mat4(glm::mat3(input.camera.getView())) *
-					glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3(0, 1, 0))
-				);
+				parameters.u_skyboxRotation = glm::mat3{glm::rotate(glm::radians(Engine::getScene().getSkyboxRotation()), glm::vec3{0, 1, 0})};
+				uvToDir({0, 0}, invViewProjectionMatrix, parameters.u_rayDirectionTL);
+				uvToDir({1, 0}, invViewProjectionMatrix, parameters.u_rayDirectionTR);
+				uvToDir({0, 1}, invViewProjectionMatrix, parameters.u_rayDirectionBL);
+				uvToDir({1, 1}, invViewProjectionMatrix, parameters.u_rayDirectionBR);
+				parameters.u_invExtentF = 1.0f / glm::vec2{_size};
 				parameters.u_image = ctx.getSampledImageDescriptor(
 					Engine::getScene().getSkybox()->getCubemap()->getImage(),
 					cgpu::GraphicsStage::eFragment,

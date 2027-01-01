@@ -6,7 +6,6 @@
 #include <Cyph3D/Rendering/RenderRegistry.h>
 #include <Cyph3D/Rendering/SceneRenderer/SceneRenderer.h>
 #include <Cyph3D/Rendering/VertexData.h>
-#include <Cyph3D/Scene/Camera.h>
 #include <Cyph3D/Scene/Transform.h>
 
 #include <CyphGPU/FragmentOutputState.hpp>
@@ -39,7 +38,6 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 				_fragmentOutputState
 			);
 
-			glm::mat4 vpMatrix = input.camera.getProjection() * input.camera.getView();
 			for (const ModelRenderer::RenderData& model : input.registry.getModelRenderRequests())
 			{
 				ctx.bindIndexBuffer(model.mesh.getIndexBuffer(), model.mesh.getIndexType());
@@ -51,7 +49,7 @@ c3d::ZPrepassOutput c3d::ZPrepass::onRender(cgpu::CommandRecorder& commandRecord
 					PositionVertexData* u_vertexList{};
 				} parameters{};
 
-				parameters.u_mvpMatrix = vpMatrix * model.transform.getLocalToWorldMatrix();
+				parameters.u_mvpMatrix = input.viewProjectionMatrix * model.transform.getLocalToWorldMatrix();
 				parameters.u_vertexList = ctx.getBufferDevicePtr<PositionVertexData>(
 					model.mesh.getPositionVertexBuffer(),
 					cgpu::GraphicsStage::eVertex,

@@ -124,7 +124,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 
 				{
 					auto commandRecorder = commandContext.createRecorder(Engine::getDeviceSession()->getBestQueue(cgpu::Queue::Type::eGraphics));
-					_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera, _renderRegistry, sceneChanged, cameraChanged);
+					_lastViewportImage = _sceneRenderer->render(commandRecorder, _camera.getProjection() * _camera.getView(), _camera.getExposure(), _renderRegistry, sceneChanged, cameraChanged);
 					commandRecorder.submit();
 				}
 

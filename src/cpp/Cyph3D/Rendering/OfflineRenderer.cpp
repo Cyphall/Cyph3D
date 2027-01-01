@@ -3,6 +3,7 @@
 #include <Cyph3D/Rendering/Pass/BloomPass.h>
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
+#include <Cyph3D/Scene/Camera.h>
 
 c3d::OfflineRenderer::OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry):
 	_camera{&camera},
@@ -21,7 +22,7 @@ void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t ray
 
 	PathTracePassInput pathTracePassInput{
 		.registry = *_registry,
-		.camera = *_camera,
+		.viewProjectionMatrix = _camera->getProjection() * _camera->getView(),
 		.sampleCount = rayCount,
 		.sceneChanged = _firstTrace,
 		.cameraChanged = _firstTrace
@@ -47,7 +48,7 @@ cgpu::ImagePtr c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec)
 
 	ExposurePassInput exposurePassInput{
 		.lightImage = normalizationPassOutput.lightImage,
-		.camera = *_camera
+		.exposure = _camera->getExposure()
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(cmdRec, exposurePassInput);

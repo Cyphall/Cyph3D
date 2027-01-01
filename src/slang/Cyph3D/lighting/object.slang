@@ -42,7 +42,11 @@ cbuffer Parameters
 	SamplerState::Handle u_materialSampler;
 	SamplerComparisonState::Handle u_directionalLightSampler;
 	SamplerComparisonState::Handle u_pointLightSampler;
-	float3 u_viewPos;
+	float3 u_rayDirectionTL;
+	float3 u_rayDirectionTR;
+	float3 u_rayDirectionBL;
+	float3 u_rayDirectionBR;
+	float2 u_invExtentF;
 	uint32_t u_frameIndex;
 	uint32_t u_directionalLightCount;
 	uint32_t u_pointLightCount;
@@ -413,7 +417,11 @@ FOut main(V2F input)
 		normalize(input.normal)
 	);
 	float3x3 tangentToWorld = transpose(worldToTangent);
-	float3 viewDir = normalize(u_viewPos - input.pos);
+
+	float2 screenUV = input.rasterPosition.xy * u_invExtentF;
+	float3 topRayDir = lerp(u_rayDirectionTL, u_rayDirectionTR, screenUV.x);
+	float3 bottomRayDir = lerp(u_rayDirectionBL, u_rayDirectionBR, screenUV.x);
+	float3 viewDir = -normalize(lerp(topRayDir, bottomRayDir, screenUV.y));
 
 	// ----------------- displacement -----------------
 

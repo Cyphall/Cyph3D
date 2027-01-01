@@ -11,6 +11,8 @@
 
 namespace c3d
 {
+class Camera;
+
 class OfflineRenderer
 {
 public:

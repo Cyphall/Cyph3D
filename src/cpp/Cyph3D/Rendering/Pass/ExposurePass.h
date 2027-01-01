@@ -4,12 +4,10 @@
 
 namespace c3d
 {
-class Camera;
-
 struct ExposurePassInput
 {
 	const cgpu::ImagePtr& lightImage;
-	const Camera& camera;
+	float exposure;
 };
 
 struct ExposurePassOutput

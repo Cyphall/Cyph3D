@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 #include <glm/glm.hpp>
 
 namespace c3d
@@ -35,8 +34,6 @@ public:
 	float getAspectRatio() const;
 	void setAspectRatio(float aspectRatio);
 
-	const std::array<glm::vec3, 4>& getCornerRays() const;
-
 private:
 	void orientationChanged() const;
 	mutable bool _orientationChanged = true;
@@ -63,17 +60,12 @@ private:
 	float _verticalFov;
 	float _aspectRatio;
 
-	void cornerRaysChanged() const;
-	mutable bool _cornerRaysChanged = true;
-	mutable std::array<glm::vec3, 4> _cornerRays;
-
 	glm::vec3 getOrientation() const;
 	glm::vec3 getSideOrientation() const;
 
 	void recalculateOrientation() const;
 	void recalculateView() const;
 	void recalculateProjection() const;
-	void recalculateCornerRays() const;
 
 	static constexpr float NEAR_DISTANCE = 0.02f;
 	static constexpr float FAR_DISTANCE = 1000.0f;

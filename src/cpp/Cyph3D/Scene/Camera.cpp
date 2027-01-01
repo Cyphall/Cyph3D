@@ -5,7 +5,6 @@
 #include <Cyph3D/Window.h>
 
 #include <GLFW/glfw3.h>
-#include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 glm::vec3 c3d::Camera::getOrientation() const
@@ -208,52 +207,14 @@ void c3d::Camera::setAspectRatio(float aspectRatio)
 	projectionChanged();
 }
 
-const std::array<glm::vec3, 4>& c3d::Camera::getCornerRays() const
-{
-	if (_cornerRaysChanged)
-	{
-		recalculateCornerRays();
-	}
-	return _cornerRays;
-}
-
 void c3d::Camera::viewChanged() const
 {
 	_viewChanged = true;
-	cornerRaysChanged();
 }
 
 void c3d::Camera::projectionChanged() const
 {
 	_projectionChanged = true;
-	cornerRaysChanged();
-}
-
-void c3d::Camera::cornerRaysChanged() const
-{
-	_cornerRaysChanged = true;
-}
-
-void c3d::Camera::recalculateCornerRays() const
-{
-	glm::mat4 projInverse = glm::inverse(getProjection());
-	glm::mat4 viewInverse = glm::affineInverse(getView());
-
-	_cornerRays[0] = glm::vec3(-1, -1, 1); // top left
-	_cornerRays[1] = glm::vec3(1, -1, 1); // top right
-	_cornerRays[2] = glm::vec3(-1, 1, 1); // bottom left
-	_cornerRays[3] = glm::vec3(1, 1, 1); // bottom right
-
-	for (int i = 0; i < 4; i++)
-	{
-		glm::vec4 vec = projInverse * glm::vec4(_cornerRays[i], 1);
-		vec /= vec.w;
-		vec.w = 0;
-		vec = viewInverse * vec;
-		_cornerRays[i] = glm::normalize(glm::vec3(vec));
-	}
-
-	_cornerRaysChanged = false;
 }
 
 void c3d::Camera::orientationChanged() const
