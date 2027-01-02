@@ -4,6 +4,7 @@
 #include <Cyph3D/Engine.h>
 #include <Cyph3D/Helper/FileHelper.h>
 #include <Cyph3D/Helper/ImGuiHelper.h>
+#include <Cyph3D/Rendering/DenoiserContext.h>
 #include <Cyph3D/Rendering/OfflineRenderer.h>
 #include <Cyph3D/Scene/Scene.h>
 #include <Cyph3D/UI/Window/UIViewport.h>
@@ -20,8 +21,10 @@
 
 glm::ivec2 c3d::UIMisc::_resolution = {1920, 1080};
 uint32_t c3d::UIMisc::_renderSampleCount = 1024;
+bool c3d::UIMisc::_renderDenoise = false;
 bool c3d::UIMisc::_simulationEnabled = true;
 int c3d::UIMisc::_viewportSampleCount = 8;
+bool c3d::UIMisc::_viewportDenoise = false;
 std::array<float, 512> c3d::UIMisc::_frametimes{};
 uint32_t c3d::UIMisc::_lastFrametimeIndex = 0;
 float c3d::UIMisc::_overlayFrametime = 0.0f;
@@ -76,6 +79,10 @@ void c3d::UIMisc::show()
 
 			ImGui::SliderInt("Viewport Sample Count", &_viewportSampleCount, 1, 256);
 
+			ImGui::BeginDisabled(!Engine::getDeviceSession()->getDevice()->supportsCustomCapability(DenoiserContext::getCapability()));
+			ImGui::Checkbox("Viewport Denoise", &_viewportDenoise);
+			ImGui::EndDisabled();
+
 			ImGui::Separator();
 
 			ImGui::InputInt2("Render Resolution", glm::value_ptr(_resolution));
@@ -87,9 +94,13 @@ void c3d::UIMisc::show()
 				_renderSampleCount = std::max(_renderSampleCount, 1u);
 			}
 
+			ImGui::BeginDisabled(!Engine::getDeviceSession()->getDevice()->supportsCustomCapability(DenoiserContext::getCapability()));
+			ImGui::Checkbox("Render Denoise", &_renderDenoise);
+			ImGui::EndDisabled();
+
 			if (ImGui::Button("Render to file"))
 			{
-				renderToFile(_resolution, _renderSampleCount);
+				renderToFile(_resolution, _renderSampleCount, _renderDenoise);
 			}
 
 			ImGui::SetNextWindowPos(glm::vec2{ImGui::GetMainViewport()->WorkSize} / 2.0f, ImGuiCond_Appearing, {0.5f, 0.5f});
@@ -175,6 +186,11 @@ int c3d::UIMisc::viewportSampleCount()
 	return _viewportSampleCount;
 }
 
+bool c3d::UIMisc::viewportDenoise()
+{
+	return _viewportDenoise;
+}
+
 bool c3d::UIMisc::isRenderToFileInProgress()
 {
 	return _renderToFileData.has_value();
@@ -207,7 +223,7 @@ void c3d::UIMisc::displayFrametime()
 	);
 }
 
-void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
+void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount, bool denoise)
 {
 	std::optional<std::filesystem::path> filePath = FileHelper::fileDialogSave(
 		{{
@@ -225,6 +241,7 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 
 	_renderToFileData.emplace();
 	_renderToFileData->state.totalSamples = sampleCount;
+	_renderToFileData->state.denoise = denoise;
 	_renderToFileData->state.extent = resolution;
 	_renderToFileData->state.camera = UIViewport::getCamera();
 	_renderToFileData->state.camera.setAspectRatio(static_cast<float>(resolution.x) / static_cast<float>(resolution.y));
@@ -248,7 +265,7 @@ void c3d::UIMisc::renderToFile(glm::uvec2 resolution, uint32_t sampleCount)
 	_renderToFileData->thread = std::jthread{
 		[](std::stop_token stopToken, RenderToFileState* state) {
 			cgpu::CommandContext cmdCtx{Engine::getDeviceSession()};
-			OfflineRenderer renderer{state->extent, state->camera, state->registry};
+			OfflineRenderer renderer{state->extent, state->camera, state->registry, state->denoise};
 
 			std::optional<cgpu::CommandRecorder::SubmitHandle> previousSubmit;
 			std::optional<cgpu::CommandRecorder::SubmitHandle> currentSubmit;

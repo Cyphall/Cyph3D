@@ -70,7 +70,8 @@ void c3d::NormalizationPass::createImage()
 			.extent = {_size, 1},
 			.usages =
 				vk::ImageUsageFlagBits2KHR::eStorage |
-				vk::ImageUsageFlagBits2KHR::eSampled,
+				vk::ImageUsageFlagBits2KHR::eSampled |
+				vk::ImageUsageFlagBits2KHR::eTransferSrc,
 			.layers = _layers,
 		}
 	);

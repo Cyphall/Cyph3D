@@ -1,8 +1,12 @@
 #include "PathTracingSceneRenderer.h"
 
+#include <Cyph3D/Engine.h>
+#include <Cyph3D/Rendering/DenoiserContext.h>
 #include <Cyph3D/Rendering/Pass/BloomPass.h>
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
+
+#include <CyphGPU/DeviceSession.hpp>
 
 c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers, bool allowDepthOutput):
 	SceneRenderer("Path tracing SceneRenderer", size, layers),
@@ -21,6 +25,19 @@ c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_
 void c3d::PathTracingSceneRenderer::setSampleCountPerRender(uint32_t count)
 {
 	_sampleCount = count;
+}
+
+void c3d::PathTracingSceneRenderer::setDenoiseEnabled(bool enabled)
+{
+	if (enabled)
+	{
+		assert(Engine::getDeviceSession()->getDevice()->supportsCustomCapability(DenoiserContext::getCapability()));
+		_denoisePass.emplace(_size, _layers);
+	}
+	else
+	{
+		_denoisePass = std::nullopt;
+	}
 }
 
 void c3d::PathTracingSceneRenderer::onRender(
@@ -73,10 +90,24 @@ void c3d::PathTracingSceneRenderer::onRender(
 
 	NormalizationPassOutput normalizationPassOutput = _normalizationPass.render(commandRecorder, normalizationPassInput);
 
+	cgpu::ImagePtr exposureInputLightImage = normalizationPassOutput.lightImage;
+	if (_denoisePass)
+	{
+		// Denoise pass
+
+		DenoisePassInput denoisePassInput{
+			.lightImage = normalizationPassOutput.lightImage,
+		};
+
+		DenoisePassOutput denoisePassOutput = _denoisePass->render(commandRecorder, denoisePassInput);
+
+		exposureInputLightImage = denoisePassOutput.lightImage;
+	}
+
 	// Exposure pass
 
 	ExposurePassInput exposurePassInput{
-		.lightImage = normalizationPassOutput.lightImage,
+		.lightImage = exposureInputLightImage,
 		.exposure = exposure,
 	};
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Cyph3D/Rendering/Pass/BloomPass.h>
+#include <Cyph3D/Rendering/Pass/DenoisePass.h>
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/NormalizationPass.h>
 #include <Cyph3D/Rendering/Pass/PathTracePass.h>
@@ -17,10 +18,13 @@ public:
 
 	void setSampleCountPerRender(uint32_t count);
 
+	void setDenoiseEnabled(bool enabled);
+
 private:
 	std::optional<ZPrepass> _zPrepass;
 	PathTracePass _pathTracePass;
 	NormalizationPass _normalizationPass;
+	std::optional<DenoisePass> _denoisePass;
 	ExposurePass _exposurePass;
 	BloomPass _bloomPass;
 	ToneMappingPass _toneMappingPass;

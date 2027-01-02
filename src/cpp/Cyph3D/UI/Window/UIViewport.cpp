@@ -127,6 +127,7 @@ void c3d::UIViewport::show(cgpu::CommandContext& commandContext)
 			if (PathTracingSceneRenderer* pathTracingSceneRenderer = dynamic_cast<PathTracingSceneRenderer*>(_sceneRenderer.get()))
 			{
 				pathTracingSceneRenderer->setSampleCountPerRender(UIMisc::viewportSampleCount());
+				pathTracingSceneRenderer->setDenoiseEnabled(UIMisc::viewportDenoise());
 			}
 
 			bool displayViewportImage = false;

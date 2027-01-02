@@ -20,6 +20,7 @@ public:
 
 	static bool isSimulationEnabled();
 	static int viewportSampleCount();
+	static bool viewportDenoise();
 
 	static bool isRenderToFileInProgress();
 
@@ -28,6 +29,7 @@ private:
 	{
 		std::atomic_uint renderedSamples{0};
 		std::atomic_uint totalSamples{};
+		bool denoise{};
 		glm::uvec2 extent;
 		Camera camera{};
 		RenderRegistry registry{};
@@ -51,8 +53,10 @@ private:
 
 	static glm::ivec2 _resolution;
 	static uint32_t _renderSampleCount;
+	static bool _renderDenoise;
 	static bool _simulationEnabled;
 	static int _viewportSampleCount;
+	static bool _viewportDenoise;
 
 	static std::array<float, 512> _frametimes;
 	static uint32_t _lastFrametimeIndex;
@@ -63,6 +67,6 @@ private:
 
 	static void displayFrametime();
 
-	static void renderToFile(glm::uvec2 resolution, uint32_t sampleCount);
+	static void renderToFile(glm::uvec2 resolution, uint32_t sampleCount, bool denoise);
 };
 }

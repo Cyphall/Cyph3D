@@ -56,6 +56,8 @@ find_path(HALF_INCLUDE_DIRS "half.hpp")
 find_package(spdlog CONFIG REQUIRED)
 # ---- Dependency: btzy/nativefiledialog-extended ----
 find_package(nfd CONFIG REQUIRED)
+# ---- Dependency: nvpro-samples/vk_oidn ----
+find_package(vk_oidn CONFIG REQUIRED)
 
 # ---- Includes ----
 
@@ -63,7 +65,9 @@ include("cmake/utils/Resources.cmake")
 
 # ---- Executable ----
 
-add_executable(Cyph3D)
+add_executable(Cyph3D
+	src/cpp/Cyph3D/Rendering/Pass/DenoisePass.cpp
+	src/cpp/Cyph3D/Rendering/Pass/DenoisePass.h)
 
 target_sources(Cyph3D PRIVATE
 	"src/cpp/Cyph3D/Asset/AssetManager.cpp"
@@ -127,6 +131,7 @@ target_sources(Cyph3D PRIVATE
 	"src/cpp/Cyph3D/Window.cpp"
 	"src/cpp/Cyph3D/Rendering/OfflineRenderer.cpp"
 	"src/cpp/Cyph3D/VrContext.cpp"
+	"src/cpp/Cyph3D/Rendering/DenoiserContext.cpp"
 )
 
 target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
@@ -200,6 +205,7 @@ target_sources(Cyph3D PRIVATE FILE_SET HEADERS BASE_DIRS "src/cpp" FILES
 	"src/cpp/Cyph3D/Window.h"
 	"src/cpp/Cyph3D/Rendering/OfflineRenderer.h"
 	"src/cpp/Cyph3D/VrContext.h"
+	"src/cpp/Cyph3D/Rendering/DenoiserContext.h"
 )
 
 cgpu_target_shader_pipelines(Cyph3D shaders "src/slang" FILES
@@ -291,3 +297,5 @@ target_include_directories(Cyph3D PRIVATE ${HALF_INCLUDE_DIRS})
 target_link_libraries(Cyph3D PRIVATE spdlog::spdlog)
 # ---- Dependency: btzy/nativefiledialog-extended ----
 target_link_libraries(Cyph3D PRIVATE nfd::nfd)
+# ---- Dependency: nvpro-samples/vk_oidn ----
+target_link_libraries(Cyph3D PRIVATE vk_oidn::vk_oidn)

@@ -3,6 +3,7 @@
 #include <Cyph3D/Asset/AssetManager.h>
 #include <Cyph3D/Entity/Entity.h>
 #include <Cyph3D/Helper/FileHelper.h>
+#include <Cyph3D/Rendering/DenoiserContext.h>
 #include <Cyph3D/Scene/Scene.h>
 #include <Cyph3D/UI/UIHelper.h>
 #include <Cyph3D/UI/Window/UIInspector.h>
@@ -14,6 +15,7 @@
 #include <CyphGPU/ContextSession.hpp>
 #include <CyphGPU/Device.hpp>
 #include <CyphGPU/DeviceSession.hpp>
+#include <CyphGPU/DynamicFeatureChain.hpp>
 #include <CyphGPU/ShaderBundle.hpp>
 #include <CyphGPU/Swapchain.hpp>
 #include <CyphVR/Utils.hpp>
@@ -132,17 +134,25 @@ std::optional<cgpu::DeviceSessionPtr> tryCreateDeviceSession()
 		return std::nullopt;
 	}
 
+	std::vector<cgpu::Device::CapabilityDesc> customCaps = cvr::getSupportedVRGPUCaps(*selectedDevice);
+
+	if ((*selectedDevice)->supportsCustomCapability(c3d::DenoiserContext::getCapability()))
+	{
+		customCaps.emplace_back(c3d::DenoiserContext::getCapability());
+	}
+
 	// Create device session
 	return cgpu::DeviceSession::create(
 		*selectedDevice,
 		{
-			.custom_capabilities = cvr::getSupportedVRGPUCaps(*selectedDevice),
+			.custom_capabilities = std::move(customCaps),
 		}
 	);
 }
 }
 
 cgpu::DeviceSessionPtr c3d::Engine::_deviceSession;
+std::unique_ptr<c3d::DenoiserContext> c3d::Engine::_denoiserContext;
 std::unique_ptr<c3d::Window> c3d::Engine::_window;
 std::unique_ptr<c3d::AssetManager> c3d::Engine::_assetManager;
 std::unique_ptr<c3d::Scene> c3d::Engine::_scene;
@@ -172,6 +182,8 @@ void c3d::Engine::init()
 	const auto& device = _deviceSession->getDevice();
 	spdlog::info("GPU: {}", device->getDeviceName());
 	spdlog::info("Driver: {} {}", device->getDriverName(), device->getDriverInfo());
+
+	_denoiserContext = std::make_unique<DenoiserContext>();
 
 	_window = std::make_unique<Window>();
 
@@ -224,6 +236,7 @@ void c3d::Engine::shutdown()
 	_scene.reset();
 	_assetManager.reset();
 	_window.reset();
+	_denoiserContext.reset();
 	_deviceSession.reset();
 	glfwTerminate();
 	spdlog::shutdown();
@@ -232,6 +245,11 @@ void c3d::Engine::shutdown()
 const cgpu::DeviceSessionPtr& c3d::Engine::getDeviceSession()
 {
 	return _deviceSession;
+}
+
+c3d::DenoiserContext& c3d::Engine::getDenoiserContext()
+{
+	return *_denoiserContext;
 }
 
 c3d::Window& c3d::Engine::getWindow()

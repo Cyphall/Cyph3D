@@ -1,11 +1,15 @@
 #include "OfflineRenderer.h"
 
+#include <Cyph3D/Engine.h>
+#include <Cyph3D/Rendering/DenoiserContext.h>
 #include <Cyph3D/Rendering/Pass/BloomPass.h>
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
 #include <Cyph3D/Scene/Camera.h>
 
-c3d::OfflineRenderer::OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry):
+#include <CyphGPU/DeviceSession.hpp>
+
+c3d::OfflineRenderer::OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry, bool denoise):
 	_camera{&camera},
 	_registry{&registry},
 	_pathTracePass{size, 1},
@@ -14,6 +18,11 @@ c3d::OfflineRenderer::OfflineRenderer(glm::uvec2 size, Camera& camera, const Ren
 	_bloomPass{size, 1},
 	_toneMappingPass{size, 1}
 {
+	if (denoise)
+	{
+		assert(Engine::getDeviceSession()->getDevice()->supportsCustomCapability(DenoiserContext::getCapability()));
+		_denoisePass.emplace(size, 1);
+	}
 }
 
 void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t rayCount)
@@ -39,6 +48,8 @@ void c3d::OfflineRenderer::traceRays(cgpu::CommandRecorder& cmdRec, uint32_t ray
 
 void c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec, const cgpu::ImagePtr& outColor)
 {
+	auto exposure = _camera->getExposure();
+
 	// Normalization pass
 
 	NormalizationPassInput normalizationPassInput{
@@ -48,11 +59,25 @@ void c3d::OfflineRenderer::postProcess(cgpu::CommandRecorder& cmdRec, const cgpu
 
 	NormalizationPassOutput normalizationPassOutput = _normalizationPass.render(cmdRec, normalizationPassInput);
 
+	cgpu::ImagePtr exposureInputLightImage = normalizationPassOutput.lightImage;
+	if (_denoisePass)
+	{
+		// Denoise pass
+
+		DenoisePassInput denoisePassInput{
+			.lightImage = normalizationPassOutput.lightImage,
+		};
+
+		DenoisePassOutput denoisePassOutput = _denoisePass->render(cmdRec, denoisePassInput);
+
+		exposureInputLightImage = denoisePassOutput.lightImage;
+	}
+
 	// Exposure pass
 
 	ExposurePassInput exposurePassInput{
-		.lightImage = normalizationPassOutput.lightImage,
-		.exposure = _camera->getExposure(),
+		.lightImage = exposureInputLightImage,
+		.exposure = exposure,
 	};
 
 	ExposurePassOutput exposurePassOutput = _exposurePass.render(cmdRec, exposurePassInput);

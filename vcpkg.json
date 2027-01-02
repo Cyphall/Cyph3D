@@ -34,7 +34,8 @@
 					"platform": "linux"
 				}
 			]
-		}
+		},
+		"vk-oidn"
 	],
 	"features": {
 		"tracy": {

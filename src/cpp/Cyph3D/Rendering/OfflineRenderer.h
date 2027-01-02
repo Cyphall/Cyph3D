@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Cyph3D/Rendering/Pass/BloomPass.h>
+#include <Cyph3D/Rendering/Pass/DenoisePass.h>
 #include <Cyph3D/Rendering/Pass/ExposurePass.h>
 #include <Cyph3D/Rendering/Pass/NormalizationPass.h>
 #include <Cyph3D/Rendering/Pass/PathTracePass.h>
@@ -16,7 +17,7 @@ class Camera;
 class OfflineRenderer
 {
 public:
-	explicit OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry);
+	explicit OfflineRenderer(glm::uvec2 size, Camera& camera, const RenderRegistry& registry, bool denoise);
 
 	void traceRays(cgpu::CommandRecorder& cmdRec, uint32_t rayCount);
 
@@ -28,6 +29,7 @@ private:
 
 	PathTracePass _pathTracePass;
 	NormalizationPass _normalizationPass;
+	std::optional<DenoisePass> _denoisePass;
 	ExposurePass _exposurePass;
 	BloomPass _bloomPass;
 	ToneMappingPass _toneMappingPass;
