@@ -23,11 +23,6 @@ void c3d::PathTracingSceneRenderer::setSampleCountPerRender(uint32_t count)
 	_sampleCount = count;
 }
 
-void c3d::PathTracingSceneRenderer::setAccumulationOnlyMode(bool enabled)
-{
-	_accumulationOnlyMode = enabled;
-}
-
 void c3d::PathTracingSceneRenderer::onRender(
 	cgpu::CommandRecorder& commandRecorder,
 	std::span<const glm::mat4> viewMatrices,
@@ -68,11 +63,6 @@ void c3d::PathTracingSceneRenderer::onRender(
 	};
 
 	PathTracePassOutput pathTracePassOutput = _pathTracePass.render(commandRecorder, pathTracePassInput);
-
-	if (_accumulationOnlyMode)
-	{
-		return;
-	}
 
 	// Normalization pass
 

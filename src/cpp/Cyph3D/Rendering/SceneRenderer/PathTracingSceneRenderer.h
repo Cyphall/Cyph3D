@@ -17,8 +17,6 @@ public:
 
 	void setSampleCountPerRender(uint32_t count);
 
-	void setAccumulationOnlyMode(bool enabled);
-
 private:
 	std::optional<ZPrepass> _zPrepass;
 	PathTracePass _pathTracePass;
@@ -28,8 +26,6 @@ private:
 	ToneMappingPass _toneMappingPass;
 
 	uint32_t _sampleCount = 8;
-
-	bool _accumulationOnlyMode = false;
 
 	void onRender(
 		cgpu::CommandRecorder& commandRecorder,
