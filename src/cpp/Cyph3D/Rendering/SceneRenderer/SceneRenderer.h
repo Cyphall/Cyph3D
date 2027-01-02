@@ -10,7 +10,7 @@ class RenderRegistry;
 class SceneRenderer
 {
 public:
-	SceneRenderer(std::string_view name, glm::uvec2 size);
+	SceneRenderer(std::string_view name, glm::uvec2 size, uint32_t layers);
 	virtual ~SceneRenderer() = default;
 
 	void render(
@@ -29,6 +29,8 @@ public:
 
 	glm::uvec2 getSize() const;
 
+	uint32_t getLayers() const;
+
 	static const vk::Format DEPTH_FORMAT;
 	static const vk::Format HDR_COLOR_FORMAT;
 	static const vk::Format ACCUMULATION_FORMAT;
@@ -38,6 +40,7 @@ public:
 protected:
 	std::string _name;
 	glm::uvec2 _size;
+	uint32_t _layers;
 
 	bool _firstRender = true;
 

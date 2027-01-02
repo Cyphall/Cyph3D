@@ -10,15 +10,21 @@ const vk::Format c3d::SceneRenderer::ACCUMULATION_FORMAT = vk::Format::eR32G32B3
 const vk::Format c3d::SceneRenderer::DIRECTIONAL_SHADOW_MAP_DEPTH_FORMAT = vk::Format::eD32Sfloat;
 const vk::Format c3d::SceneRenderer::POINT_SHADOW_MAP_DEPTH_FORMAT = vk::Format::eD32Sfloat;
 
-c3d::SceneRenderer::SceneRenderer(std::string_view name, glm::uvec2 size):
+c3d::SceneRenderer::SceneRenderer(std::string_view name, glm::uvec2 size, uint32_t layers):
 	_name(name),
-	_size(size)
+	_size(size),
+	_layers(layers)
 {
 }
 
 glm::uvec2 c3d::SceneRenderer::getSize() const
 {
 	return _size;
+}
+
+uint32_t c3d::SceneRenderer::getLayers() const
+{
+	return _layers;
 }
 
 void c3d::SceneRenderer::render(

@@ -3,7 +3,7 @@
 #include <Cyph3D/Asset/RuntimeAsset/CubemapAsset.h>
 
 c3d::RasterizationSceneRenderer::RasterizationSceneRenderer(glm::uvec2 size, uint32_t layers):
-	SceneRenderer("Rasterization SceneRenderer", size),
+	SceneRenderer("Rasterization SceneRenderer", size, layers),
 	_shadowMapPass(size, layers),
 	_zPrepass(size, layers),
 	_lightingPass(size, layers),

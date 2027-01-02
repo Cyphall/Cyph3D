@@ -5,7 +5,7 @@
 #include <Cyph3D/Rendering/Pass/ToneMappingPass.h>
 
 c3d::PathTracingSceneRenderer::PathTracingSceneRenderer(glm::uvec2 size, uint32_t layers, bool allowDepthOutput):
-	SceneRenderer("Path tracing SceneRenderer", size),
+	SceneRenderer("Path tracing SceneRenderer", size, layers),
 	_pathTracePass(size, layers),
 	_normalizationPass(size, layers),
 	_exposurePass(size, layers),
